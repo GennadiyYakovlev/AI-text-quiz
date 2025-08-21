@@ -50,4 +50,5 @@ Game development specialists
 - Dynamic scoring system (0-110+ points based on similarity + bonuses)
 - Frontend updated with simplified modal interface
 - Debug information hidden from users for production readiness
+- User-friendly placeholder text updated for better engagement
 - Needs OpenAI API key for AI image generation and explanations

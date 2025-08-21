@@ -119,7 +119,7 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
               type="text"
               value={userAnswer}
               onChange={(e) => setUserAnswer(e.target.value)}
-              placeholder="Введите искаженную пословицу..."
+              placeholder="Я распознал поговорку!"
               disabled={showFeedback || answerMutation.isPending}
               className="w-full text-lg"
               data-testid="input-user-answer"
