@@ -221,12 +221,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let imageResult;
       try {
         const imageUrl = await generateDistortedProverbImageGiga(proverbData.distorted);
+        console.log('GigaChat success! Image URL length:', imageUrl.length);
         imageResult = { url: imageUrl, prompt: proverbData.distorted };
       } catch (error) {
         console.log('GigaChat failed, trying OpenAI fallback');
         imageResult = await generateDistortedProverbImage(proverbData);
       }
 
+      console.log('Storing question with imageUrl:', imageResult.url?.substring(0, 50) + '...');
+      
       await storage.createQuizQuestion({
         sessionId,
         questionNumber,
@@ -243,6 +246,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         similarityScore: null,
         pointsEarned: 0
       });
+      
+      console.log('Question stored successfully!');
     } catch (error: any) {
       console.error(`Error generating distorted question:`, error);
       // Store question without image as fallback
