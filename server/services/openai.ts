@@ -91,21 +91,32 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   const union = new Set([...Array.from(userWordSet), ...Array.from(correctWordSet)]);
   
   const wordSimilarity = intersection.size / union.size;
-  // console.log("Word similarity (Jaccard):", wordSimilarity);
   
-  // Bonus for correct word order
+  // Length similarity penalty - penalize for missing or extra words
+  const lengthRatio = Math.min(userWords.length, correctWords.length) / Math.max(userWords.length, correctWords.length);
+  
+  // Sequence bonus for correct word order
   let sequenceBonus = 0;
-  const maxLength = Math.max(userWords.length, correctWords.length);
-  for (let i = 0; i < Math.min(userWords.length, correctWords.length); i++) {
+  const minLength = Math.min(userWords.length, correctWords.length);
+  for (let i = 0; i < minLength; i++) {
     if (userWords[i] === correctWords[i]) {
-      sequenceBonus += 1 / maxLength;
+      sequenceBonus += 1 / correctWords.length; // Normalize by correct answer length
     }
   }
-  // console.log("Sequence bonus:", sequenceBonus);
   
-  // Combine similarities: 80% word overlap + 20% sequence bonus
-  const totalSimilarity = Math.round((wordSimilarity * 0.8 + sequenceBonus * 0.2) * 100);
-  // console.log("Total similarity:", totalSimilarity);
+  // More strict formula: 60% word overlap + 30% length match + 10% sequence
+  // Only 100% if all words match AND lengths match AND sequence is correct
+  let totalSimilarity = Math.round((wordSimilarity * 0.6 + lengthRatio * 0.3 + sequenceBonus * 0.1) * 100);
+  
+  // Additional penalty for incomplete answers (user answer is significantly shorter)
+  if (userWords.length < correctWords.length * 0.8) {
+    totalSimilarity = Math.round(totalSimilarity * 0.8);
+  }
+  
+  // Only allow 100% for exact or near-exact matches
+  if (totalSimilarity >= 95 && (userWords.length !== correctWords.length || wordSimilarity < 0.95)) {
+    totalSimilarity = Math.min(90, totalSimilarity);
+  }
   
   return Math.max(0, Math.min(100, totalSimilarity));
 }
