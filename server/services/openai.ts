@@ -91,11 +91,14 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   const union = new Set([...Array.from(userWordSet), ...Array.from(correctWordSet)]);
   
   const wordSimilarity = intersection.size / union.size;
-  console.log("Word similarity (Jaccard):", wordSimilarity);
-  console.log("Length ratio:", lengthRatio);
   
   // Length similarity penalty - penalize for missing or extra words
   const lengthRatio = Math.min(userWords.length, correctWords.length) / Math.max(userWords.length, correctWords.length);
+  
+  console.log("Word similarity (Jaccard):", wordSimilarity);
+  console.log("Length ratio:", lengthRatio);
+  console.log("Intersection size:", intersection.size);
+  console.log("Union size:", union.size);
   
   // Sequence bonus for correct word order
   let sequenceBonus = 0;
@@ -107,30 +110,33 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   }
   
   // Very strict formula with harsh penalties for incomplete answers
-  let totalSimilarity = Math.round((wordSimilarity * 0.5 + lengthRatio * 0.4 + sequenceBonus * 0.1) * 100);
+  let totalSimilarity = Math.round((wordSimilarity * 0.4 + lengthRatio * 0.5 + sequenceBonus * 0.1) * 100);
+  
+  console.log("Base similarity before penalties:", totalSimilarity);
   
   // Harsh penalty for missing words - each missing word reduces score significantly
   const missingWords = correctWords.length - userWords.length;
   if (missingWords > 0) {
-    const missingPenalty = (missingWords / correctWords.length) * 40; // Up to 40% penalty
+    const missingPenalty = (missingWords / correctWords.length) * 50; // Up to 50% penalty
     totalSimilarity = Math.round(totalSimilarity * (1 - missingPenalty / 100));
+    console.log("After missing words penalty:", totalSimilarity, "missing:", missingWords);
   }
   
   // Additional penalty for incomplete answers 
   if (userWords.length < correctWords.length) {
     const incompletePenalty = 1 - (userWords.length / correctWords.length);
-    totalSimilarity = Math.round(totalSimilarity * (1 - incompletePenalty * 0.3)); // Up to 30% additional penalty
+    totalSimilarity = Math.round(totalSimilarity * (1 - incompletePenalty * 0.4)); // Up to 40% additional penalty
+    console.log("After incomplete penalty:", totalSimilarity);
   }
   
-  // Reserve 100% ONLY for perfect matches
-  if (totalSimilarity >= 95) {
-    // Must be exact length match AND very high word overlap for 100%
-    if (userWords.length === correctWords.length && wordSimilarity === 1.0) {
-      totalSimilarity = 100;
-    } else {
-      // Cap at 85% for very good but incomplete answers
-      totalSimilarity = Math.min(85, totalSimilarity);
-    }
+  // Very strict: Reserve 100% ONLY for exact matches
+  if (userWords.length === correctWords.length && wordSimilarity === 1.0 && sequenceBonus === 1.0) {
+    totalSimilarity = 100;
+    console.log("Perfect match detected: 100%");
+  } else if (totalSimilarity >= 90) {
+    // Cap anything above 90% to maximum 85% if not perfect
+    totalSimilarity = Math.min(85, totalSimilarity);
+    console.log("Capped high score to:", totalSimilarity);
   }
   
   console.log("Final similarity:", totalSimilarity);
