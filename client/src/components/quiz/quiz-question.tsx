@@ -119,9 +119,9 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
               type="text"
               value={userAnswer}
               onChange={(e) => setUserAnswer(e.target.value)}
-              placeholder="Я распознал поговорку!"
+              placeholder="Я распознал трипо-говорку!"
               disabled={showFeedback || answerMutation.isPending}
-              className="w-full text-lg"
+              className="w-full text-lg placeholder:text-gray-400"
               data-testid="input-user-answer"
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !showFeedback && userAnswer.trim()) {
