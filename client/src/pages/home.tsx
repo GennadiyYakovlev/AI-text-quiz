@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import Header from "@/components/quiz/header";
 import QuizQuestion from "@/components/quiz/quiz-question";
-import QuizComplete from "@/components/quiz/quiz-complete";
+// import QuizComplete from "@/components/quiz/quiz-complete";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -126,7 +126,13 @@ export default function Home() {
       <div className="min-h-screen bg-gray-50">
         <Header />
         <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <QuizComplete session={session} onStartNewQuiz={handleStartNewQuiz} />
+          <div className="text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Викторина завершена!</h2>
+            <p className="text-gray-600 mb-6">Финальный счёт: {session.currentScore} очков</p>
+            <Button onClick={handleStartNewQuiz} className="bg-primary hover:bg-primary-dark text-white">
+              Начать новую викторину
+            </Button>
+          </div>
         </main>
       </div>
     );

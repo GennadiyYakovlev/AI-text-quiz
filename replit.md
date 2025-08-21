@@ -28,11 +28,12 @@ Game development specialists
 - Scoring-focused gameplay
 
 ## Recent Changes
-- Updated proverb generation following clarified questionRules (5-step process)
-- Changed logic: AI generates image from distorted proverb, user guesses the distorted version
+- Updated proverb generation following clarified questionRules (4-step process)
+- Step 1: Select Russian proverb, Step 2: Replace noun with gamedev position, Step 3: Replace another noun with random object, Step 4: Generate AI image
+- Simplified distortion algorithm per updated rules (removed complex grammar agreement)
+- Changed logic: AI generates image from distorted proverb, user guesses the distorted version  
 - Simplified interface: removed stats section, results now show in modal dialog
 - Implemented text-based fallback when AI image generation fails (billing limits)
-- Enhanced distortion algorithm with proper Russian grammar and case agreement
 - Modal dialog shows points earned, similarity percentage, correct vs user answers
 - Cleaner single-screen interface without bottom score display
 - Russian interface for all proverb-related content

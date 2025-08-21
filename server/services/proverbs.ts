@@ -48,18 +48,18 @@ export interface ProverbData {
   randomObject: string;    // Случайный предмет
 }
 
-// Функция для генерации искаженной пословицы по правилам
+// Функция для генерации искаженной пословицы по обновленным правилам (4 шага)
 export function generateDistortedProverb(): ProverbData {
-  // Шаг 1: Выбираем случайную русскоязычную пословицу
+  // Шаг 1: Придумать русскоязычную пословицу или поговорку
   const originalProverb = RUSSIAN_PROVERBS[Math.floor(Math.random() * RUSSIAN_PROVERBS.length)];
   
-  // Шаг 2: Выбираем должность из геймдева
+  // Шаг 2: Заменить слово-существительное в пословице на должность из геймдева
   const gamedevPosition = GAMEDEV_POSITIONS[Math.floor(Math.random() * GAMEDEV_POSITIONS.length)];
   
-  // Шаг 3: Выбираем случайный предмет
+  // Шаг 3: Заменить еще одно слово-существительное на случайный предмет из списка
   const randomObject = RANDOM_OBJECTS[Math.floor(Math.random() * RANDOM_OBJECTS.length)];
   
-  // Шаг 4: Заменяем два существительных в пословице
+  // Шаг 4: Используется для генерации изображения (делается позднее в OpenAI сервисе)
   const distortedProverb = distortProverb(originalProverb, gamedevPosition, randomObject);
   
   return {
@@ -70,16 +70,16 @@ export function generateDistortedProverb(): ProverbData {
   };
 }
 
-// Функция для искажения пословицы (замена двух существительных с правильным согласованием)
+// Функция для искажения пословицы (простая замена существительных по новым правилам)
 function distortProverb(proverb: string, gamedevPosition: string, randomObject: string): string {
-  // Правильные замены с согласованием падежей и времен (шаг 4 из правил)
+  // Простые замены существительных в соответствии с шагами 2 и 3
   const replacements: Record<string, string> = {
     "Семь раз отмерь, один раз отрежь": `Семь раз ${randomObject} отмерь, один раз ${gamedevPosition} отрежь`,
     "Без труда не выловишь и рыбку из пруда": `Без ${randomObject} не выловишь и ${gamedevPosition} из пруда`,
     "Что посеешь, то и пожнёшь": `Что ${gamedevPosition} посеешь, то и ${randomObject} пожнёшь`,
     "Глаза боятся, а руки делают": `${randomObject} боится, а ${gamedevPosition} делает`,
     "Дарёному коню в зубы не смотрят": `Дарёному ${gamedevPosition} в зубы не смотрят как ${randomObject}`,
-    "Утро вечера мудренее": `${randomObject} вечера мудренее, чем ${gamedevPosition}`,
+    "Утро вечера мудренее": `${randomObject} вечера мудренее чем ${gamedevPosition}`,
     "На воре шапка горит": `На ${gamedevPosition} ${randomObject} горит`,
     "Тише едешь — дальше будешь": `Тише ${randomObject} едешь — дальше ${gamedevPosition} будешь`,
     "Не всё то золото, что блестит": `Не всё то ${randomObject}, что ${gamedevPosition} блестит`,
