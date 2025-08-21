@@ -186,6 +186,23 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
                 </div>
                 
                 <div className="space-y-3">
+                  <div className="space-y-2">
+                    <div className="p-3 bg-amber-50 rounded-lg">
+                      <p className="text-sm font-medium text-gray-700">Оригинальная пословица:</p>
+                      <p className="text-sm text-gray-900 font-medium italic">"{(feedbackData as any).originalProverb}"</p>
+                    </div>
+                    <div className="p-3 bg-green-50 rounded-lg">
+                      <p className="text-sm font-medium text-gray-700">Правильный ответ:</p>
+                      <p className="text-sm text-gray-900 font-medium">"{feedbackData.correctAnswer}"</p>
+                    </div>
+                    {feedbackData.userAnswer && (
+                      <div className="p-3 bg-blue-50 rounded-lg">
+                        <p className="text-sm font-medium text-gray-700">Ваш ответ:</p>
+                        <p className="text-sm text-gray-900">"{feedbackData.userAnswer}"</p>
+                      </div>
+                    )}
+                  </div>
+                  
                   {feedbackData.explanation && (
                     <div>
                       <p className="text-sm text-gray-600">{feedbackData.explanation}</p>

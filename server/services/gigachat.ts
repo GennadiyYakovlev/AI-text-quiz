@@ -30,7 +30,7 @@ class GigaChatAPI {
     this.credentials = process.env.GIGACHAT_CREDENTIALS || '';
     this.scope = process.env.GIGACHAT_SCOPE || 'GIGACHAT_API_PERS';
     this.httpsAgent = new https.Agent({ 
-      rejectUnauthorized: process.env.NODE_ENV !== 'development' 
+      rejectUnauthorized: false 
     });
   }
 

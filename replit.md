@@ -51,4 +51,6 @@ Game development specialists
 - Frontend updated with simplified modal interface
 - Debug information hidden from users for production readiness
 - User-friendly placeholder text updated for better engagement
-- Needs OpenAI API key for AI image generation and explanations
+- Integrated GigaChat API as OpenAI alternative for Russian language support
+- Modal dialog shows both correct answer and user's answer for clarity
+- Needs GigaChat API credentials for AI image generation and explanations

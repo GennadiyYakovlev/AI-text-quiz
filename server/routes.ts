@@ -121,6 +121,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         similarityScore,
         correctAnswer: question.correctAnswer,
+        originalProverb: question.originalProverb,
         explanation: explanation,
         pointsEarned,
         newScore,
