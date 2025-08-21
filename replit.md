@@ -55,5 +55,6 @@ Game development specialists
 - Modal dialog shows both correct answer and user's answer for clarity
 - GigaChat API fully integrated with file download support for image generation
 - Hybrid AI system: GigaChat (free) + OpenAI fallback for maximum reliability
-- Added rate limiting handling for GigaChat API (429 errors)
+- Added rate limiting handling for GigaChat API (429 errors)  
 - Modal dialog redesigned: removed explanation text, kept scoring and answer comparison
+- AI image generation temporarily disabled for debugging to save resources
