@@ -54,7 +54,8 @@ export async function generateProverbExplanation(originalProverb: string, userAn
 
 export function calculateSimilarity(userAnswer: string, correctAnswer: string): number {
   // Normalize both strings - remove punctuation, convert to lowercase, trim whitespace
-  const normalize = (str: string) => str.toLowerCase().trim().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ');
+  // Use Unicode-aware regex to preserve Cyrillic characters
+  const normalize = (str: string) => str.toLowerCase().trim().replace(/[^\u0400-\u04FF\w\s]/g, '').replace(/\s+/g, ' ');
   const normalizedUser = normalize(userAnswer);
   const normalizedCorrect = normalize(correctAnswer);
   
