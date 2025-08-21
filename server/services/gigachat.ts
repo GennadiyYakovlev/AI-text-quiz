@@ -40,6 +40,9 @@ class GigaChatAPI {
       return this.accessToken;
     }
 
+    console.log('Getting GigaChat access token...');
+    console.log('Scope:', this.scope);
+
     try {
       const response = await axios.post<GigaChatTokenResponse>(
         'https://ngw.devices.sberbank.ru:9443/api/v2/oauth',
@@ -51,16 +54,24 @@ class GigaChatAPI {
             RqUID: randomUUID(),
             Authorization: `Basic ${this.credentials}`
           },
-          httpsAgent: this.httpsAgent
+          httpsAgent: this.httpsAgent,
+          timeout: 10000
         }
       );
 
+      console.log('GigaChat token received successfully');
       this.accessToken = response.data.access_token;
       this.tokenExpiresAt = response.data.expires_at;
       
       return this.accessToken;
     } catch (error: any) {
-      console.error('Error getting GigaChat access token:', error?.response?.data || error.message);
+      console.error('GigaChat auth error details:');
+      console.error('Status:', error?.response?.status);
+      console.error('Data:', error?.response?.data);
+      console.error('Headers used:', {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': `Basic ${this.credentials.substring(0, 20)}...`
+      });
       throw new Error('Failed to authenticate with GigaChat API');
     }
   }
