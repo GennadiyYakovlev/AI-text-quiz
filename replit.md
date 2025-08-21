@@ -46,6 +46,8 @@ Game development specialists
 
 ## Development Status
 - Core functionality implemented with text input quiz system
-- Similarity scoring algorithm integrated
-- Frontend updated with new text input interface
+- Similarity scoring algorithm integrated and fixed for Russian text
+- Dynamic scoring system (0-110+ points based on similarity + bonuses)
+- Frontend updated with simplified modal interface
+- Debug information hidden from users for production readiness
 - Needs OpenAI API key for AI image generation and explanations

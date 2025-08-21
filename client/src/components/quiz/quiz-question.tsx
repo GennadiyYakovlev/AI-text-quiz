@@ -95,9 +95,6 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
               {!question.imageUrl && (
                 <div className="mt-4 p-4 bg-blue-50 rounded-lg">
                   <p className="text-gray-700 italic">"{question.distortedProverb}"</p>
-                  <div className="mt-2 text-xs text-gray-600">
-                    <span>🎮 {question.gamedevPosition} • 🔧 {question.randomObject}</span>
-                  </div>
                 </div>
               )}
             </div>
