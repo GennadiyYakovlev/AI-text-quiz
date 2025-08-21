@@ -200,7 +200,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   async function generateAndStoreDistortedQuestion(sessionId: string, proverbData: any, questionNumber: number) {
     try {
-      // Store question with text-based distorted proverb (no image generation)
+      // Generate image based on distorted proverb (Step 5 from rules)
+      const imageResult = await generateDistortedProverbImage(proverbData);
+
       await storage.createQuizQuestion({
         sessionId,
         questionNumber,
@@ -208,9 +210,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         distortedProverb: proverbData.distorted,
         gamedevPosition: proverbData.gamedevPosition,
         randomObject: proverbData.randomObject,
-        imageUrl: null, // No image generation
-        imagePrompt: null,
-        correctAnswer: proverbData.original, // User should guess the original proverb
+        imageUrl: imageResult.url,
+        imagePrompt: imageResult.prompt,
+        correctAnswer: proverbData.distorted, // User should guess the DISTORTED proverb from the image
         explanation: "", // Will be generated when answered
         isAnswered: false,
         userAnswer: null,
@@ -218,8 +220,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pointsEarned: 0
       });
     } catch (error: any) {
-      console.error(`Error creating distorted question:`, error);
-      throw error;
+      console.error(`Error generating distorted question:`, error);
+      // Store question without image as fallback
+      await storage.createQuizQuestion({
+        sessionId,
+        questionNumber,
+        originalProverb: proverbData.original,
+        distortedProverb: proverbData.distorted,
+        gamedevPosition: proverbData.gamedevPosition,
+        randomObject: proverbData.randomObject,
+        imageUrl: null,
+        imagePrompt: null,
+        correctAnswer: proverbData.distorted, // User should guess the DISTORTED proverb
+        explanation: `Правильный ответ: ${proverbData.distorted}`,
+        isAnswered: false,
+        userAnswer: null,
+        similarityScore: null,
+        pointsEarned: 0
+      });
     }
   }
 
