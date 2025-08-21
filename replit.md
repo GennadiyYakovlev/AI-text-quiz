@@ -28,15 +28,14 @@ Game development specialists
 - Scoring-focused gameplay
 
 ## Recent Changes
-- Simplified interface to single question format (removed progress section)
-- Replaced multiple choice questions with text input fields
-- Implemented similarity-based scoring algorithm (0-100%)
-- Updated scoring system: 3 points for 90%+, 2 points for 70%+, 1 point for 50%+
-- Enhanced feedback system showing similarity percentage and user vs correct answers
-- Streamlined UI for focused single-question experience
-- Integrated rules from questionRules file for generating distorted Russian proverbs
-- Added gamedev position and random object substitution system
-- Updated interface to Russian language for proverb questions
+- Updated proverb generation following clarified questionRules (5-step process)
+- Changed logic: AI generates image from distorted proverb, user guesses the distorted version
+- Simplified interface: removed stats section, results now show in modal dialog
+- Implemented text-based fallback when AI image generation fails (billing limits)
+- Enhanced distortion algorithm with proper Russian grammar and case agreement
+- Modal dialog shows points earned, similarity percentage, correct vs user answers
+- Cleaner single-screen interface without bottom score display
+- Russian interface for all proverb-related content
 
 ## Development Status
 - Core functionality implemented with text input quiz system

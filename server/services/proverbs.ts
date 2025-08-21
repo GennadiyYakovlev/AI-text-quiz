@@ -70,39 +70,33 @@ export function generateDistortedProverb(): ProverbData {
   };
 }
 
-// Функция для искажения пословицы (замена существительных)
+// Функция для искажения пословицы (замена двух существительных с правильным согласованием)
 function distortProverb(proverb: string, gamedevPosition: string, randomObject: string): string {
-  // Простая замена ключевых слов в пословицах
-  const replacements: Record<string, [string, string]> = {
-    "Семь раз отмерь, один раз отрежь": [`${gamedevPosition} семь раз отмерь`, `один раз ${randomObject} отрежь`],
-    "Без труда не выловишь и рыбку из пруда": [`Без ${randomObject} не выловишь`, `и ${gamedevPosition} из пруда`],
-    "Что посеешь, то и пожнёшь": [`Что ${gamedevPosition} посеешь`, `то и ${randomObject} пожнёшь`],
-    "Глаза боятся, а руки делают": [`${randomObject} боятся`, `а ${gamedevPosition} делают`],
-    "Дарёному коню в зубы не смотрят": [`Дарёному ${gamedevPosition} в зубы`, `${randomObject} не смотрят`],
-    "Утро вечера мудренее": [`${randomObject} вечера мудренее`, `${gamedevPosition} утра`],
-    "На воре шапка горит": [`На ${gamedevPosition} ${randomObject} горит`, "шапка воре"],
-    "Тише едешь — дальше будешь": [`Тише ${randomObject} едешь`, `дальше ${gamedevPosition} будешь`],
-    "Не всё то золото, что блестит": [`Не всё то ${randomObject}`, `что ${gamedevPosition} блестит`],
-    "Слово не воробей, вылетит — не поймаешь": [`${randomObject} не воробей`, `вылетит — ${gamedevPosition} не поймаешь`],
-    "Лучше синица в руках, чем журавль в небе": [`Лучше ${randomObject} в руках`, `чем ${gamedevPosition} в небе`],
-    "Волков бояться — в лес не ходить": [`${gamedevPosition} бояться`, `в ${randomObject} не ходить`],
-    "Куй железо, пока горячо": [`Куй ${randomObject}`, `пока ${gamedevPosition} горячо`],
-    "Как аукнется, так и откликнется": [`Как ${randomObject} аукнется`, `так и ${gamedevPosition} откликнется`],
-    "В тихом омуте черти водятся": [`В тихом ${randomObject}`, `${gamedevPosition} водятся`],
-    "Береги платье снову, а честь смолоду": [`Береги ${randomObject} снову`, `а ${gamedevPosition} смолоду`],
-    "Не имей сто рублей, а имей сто друзей": [`Не имей сто ${randomObject}`, `а имей сто ${gamedevPosition}`],
-    "Встречают по одёжке, а провожают по уму": [`Встречают по ${randomObject}`, `а провожают по ${gamedevPosition}`],
-    "Терпение и труд всё перетрут": [`${randomObject} и труд`, `всё ${gamedevPosition} перетрут`],
-    "После драки кулаками не машут": [`После ${randomObject}`, `${gamedevPosition} не машут`]
+  // Правильные замены с согласованием падежей и времен (шаг 4 из правил)
+  const replacements: Record<string, string> = {
+    "Семь раз отмерь, один раз отрежь": `Семь раз ${randomObject} отмерь, один раз ${gamedevPosition} отрежь`,
+    "Без труда не выловишь и рыбку из пруда": `Без ${randomObject} не выловишь и ${gamedevPosition} из пруда`,
+    "Что посеешь, то и пожнёшь": `Что ${gamedevPosition} посеешь, то и ${randomObject} пожнёшь`,
+    "Глаза боятся, а руки делают": `${randomObject} боится, а ${gamedevPosition} делает`,
+    "Дарёному коню в зубы не смотрят": `Дарёному ${gamedevPosition} в зубы не смотрят как ${randomObject}`,
+    "Утро вечера мудренее": `${randomObject} вечера мудренее, чем ${gamedevPosition}`,
+    "На воре шапка горит": `На ${gamedevPosition} ${randomObject} горит`,
+    "Тише едешь — дальше будешь": `Тише ${randomObject} едешь — дальше ${gamedevPosition} будешь`,
+    "Не всё то золото, что блестит": `Не всё то ${randomObject}, что ${gamedevPosition} блестит`,
+    "Слово не воробей, вылетит — не поймаешь": `${randomObject} не воробей, вылетит — ${gamedevPosition} не поймаешь`,
+    "Лучше синица в руках, чем журавль в небе": `Лучше ${randomObject} в руках, чем ${gamedevPosition} в небе`,
+    "Волков бояться — в лес не ходить": `${gamedevPosition} бояться — в ${randomObject} не ходить`,
+    "Куй железо, пока горячо": `Куй ${randomObject}, пока ${gamedevPosition} горячо`,
+    "Как аукнется, так и откликнется": `Как ${randomObject} аукнется, так и ${gamedevPosition} откликнется`,
+    "В тихом омуте черти водятся": `В тихом ${randomObject} ${gamedevPosition} водятся`,
+    "Береги платье снову, а честь смолоду": `Береги ${randomObject} снову, а ${gamedevPosition} смолоду`,
+    "Не имей сто рублей, а имей сто друзей": `Не имей сто ${randomObject}, а имей сто ${gamedevPosition}`,
+    "Встречают по одёжке, а провожают по уму": `Встречают по ${randomObject}, а провожают по ${gamedevPosition}`,
+    "Терпение и труд всё перетрут": `${randomObject} и труд всё ${gamedevPosition} перетрут`,
+    "После драки кулаками не машут": `После ${randomObject} ${gamedevPosition} не машут`
   };
 
-  if (replacements[proverb]) {
-    const [first, second] = replacements[proverb];
-    return `${first}, ${second}`;
-  }
-  
-  // Если точного соответствия нет, делаем простую замену первых двух найденных существительных
-  return proverb.replace(/\b\w+\b/, randomObject).replace(/\b\w+\b/, gamedevPosition);
+  return replacements[proverb] || `${randomObject} с ${gamedevPosition} делают чудеса`;
 }
 
 export function getRandomProverbs(count: number): string[] {

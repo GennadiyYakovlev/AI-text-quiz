@@ -4,7 +4,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import Header from "@/components/quiz/header";
 import QuizQuestion from "@/components/quiz/quiz-question";
 import QuizComplete from "@/components/quiz/quiz-complete";
-import StatsSection from "@/components/quiz/stats-section";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Brain, AlertCircle } from "lucide-react";
@@ -119,7 +119,7 @@ export default function Home() {
     );
   }
 
-  const { session, currentQuestion } = quizData;
+  const { session, currentQuestion } = quizData as { session: any, currentQuestion: any };
 
   if (session.isCompleted) {
     return (
