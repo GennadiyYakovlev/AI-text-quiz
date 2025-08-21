@@ -220,9 +220,33 @@ function generateUniversalDistortion(proverb: string, gamedevPosition: string, r
     }
   }
   
-  // Если замены не произошло, добавляем в конец фразы
+  // Если замены не произошло, используем базовую стратегию замены
   if (distorted === proverb) {
-    distorted = `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} и ${getPositionInCase(gamedevPosition, 'nominative')} - ${proverb.toLowerCase()}`;
+    // Находим первое и второе существительное для замены
+    const words = proverb.split(' ');
+    let replacements = 0;
+    
+    for (let i = 0; i < words.length && replacements < 2; i++) {
+      const word = words[i].replace(/[,.\-—!?:;]/g, '').toLowerCase();
+      
+      // Заменяем только существительные, избегая служебных слов
+      const skipWords = ['не', 'и', 'а', 'но', 'или', 'то', 'что', 'как', 'так', 'где', 'куда', 'когда', 'пока', 'если', 'чтобы'];
+      if (skipWords.includes(word) || word.length <= 2) continue;
+      
+      if (replacements === 0) {
+        // Первая замена - случайный предмет
+        const punctuation = words[i].match(/[,.\-—!?:;]$/);
+        words[i] = getObjectInCase(randomObject, 'nominative') + (punctuation ? punctuation[0] : '');
+        replacements++;
+      } else if (replacements === 1) {
+        // Вторая замена - должность геймдева
+        const punctuation = words[i].match(/[,.\-—!?:;]$/);
+        words[i] = getPositionInCase(gamedevPosition, 'nominative') + (punctuation ? punctuation[0] : '');
+        replacements++;
+      }
+    }
+    
+    distorted = words.join(' ');
   }
   
   return distorted;
