@@ -32,6 +32,7 @@ Game development specialists
 - Step 1: Select Russian proverb, Step 2: Replace noun with gamedev position, Step 3: Replace another noun with random object, Step 4: Generate AI image
 - Enhanced distortion algorithm with proper Russian grammar case agreement per updated rules
 - Fixed distortion logic: now properly replaces words instead of adding them (eliminates "Слива и левел-дизайнер - пословица" pattern)
+- Enhanced noun detection: algorithm now specifically targets nouns and avoids replacing adverbs, verbs, adjectives, and service words
 - Changed logic: AI generates image from distorted proverb, user guesses the distorted version  
 - Simplified interface: removed stats section, results now show in modal dialog
 - Implemented text-based fallback when AI image generation fails (billing limits)

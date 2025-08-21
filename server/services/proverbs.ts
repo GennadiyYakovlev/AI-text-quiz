@@ -203,7 +203,7 @@ function generateUniversalDistortion(proverb: string, gamedevPosition: string, r
   let distorted = proverb;
   
   // Заменяем первое подходящее существительное на случайный предмет
-  const objectWords = ['работа', 'дело', 'время', 'день', 'утро', 'вечер', 'слово', 'человек', 'друг', 'место', 'дом', 'путь'];
+  const objectWords = ['работа', 'дело', 'время', 'день', 'утро', 'вечер', 'слово', 'человек', 'друг', 'место', 'дом', 'путь', 'железо', 'платье', 'честь', 'рубль', 'одежка', 'ум', 'сани', 'телега', 'заяц', 'камень', 'вода', 'лихо', 'овощ', 'песня', 'каша', 'масло', 'саночки', 'безделье', 'поле', 'воин', 'мать', 'ученье', 'рыбак', 'цыпленок', 'осень'];
   for (const word of objectWords) {
     if (distorted.includes(word)) {
       distorted = distorted.replace(word, getObjectInCase(randomObject, 'nominative'));
@@ -212,7 +212,7 @@ function generateUniversalDistortion(proverb: string, gamedevPosition: string, r
   }
   
   // Заменяем подходящее существительное на должность из геймдева
-  const positionWords = ['мастер', 'учитель', 'товарищ', 'брат', 'сын', 'отец', 'воин', 'рыбак'];
+  const positionWords = ['мастер', 'учитель', 'товарищ', 'брат', 'сын', 'отец', 'воин', 'рыбак', 'мастера', 'человек', 'человека'];
   for (const word of positionWords) {
     if (distorted.includes(word)) {
       distorted = distorted.replace(word, getPositionInCase(gamedevPosition, 'nominative'));
@@ -220,29 +220,51 @@ function generateUniversalDistortion(proverb: string, gamedevPosition: string, r
     }
   }
   
-  // Если замены не произошло, используем базовую стратегию замены
+  // Если замены не произошло, используем стратегию поиска существительных
   if (distorted === proverb) {
-    // Находим первое и второе существительное для замены
+    // Находим существительные для замены
     const words = proverb.split(' ');
     let replacements = 0;
     
     for (let i = 0; i < words.length && replacements < 2; i++) {
       const word = words[i].replace(/[,.\-—!?:;]/g, '').toLowerCase();
       
-      // Заменяем только существительные, избегая служебных слов
-      const skipWords = ['не', 'и', 'а', 'но', 'или', 'то', 'что', 'как', 'так', 'где', 'куда', 'когда', 'пока', 'если', 'чтобы'];
-      if (skipWords.includes(word) || word.length <= 2) continue;
+      // Пропускаем служебные слова, наречия, глаголы, прилагательные
+      const skipWords = [
+        // Служебные слова
+        'не', 'и', 'а', 'но', 'или', 'то', 'что', 'как', 'так', 'где', 'куда', 'когда', 'пока', 'если', 'чтобы', 'да', 'нет', 'вот', 'уже', 'еще', 'все', 'всё',
+        // Наречия
+        'хорошо', 'плохо', 'быстро', 'медленно', 'рано', 'поздно', 'тихо', 'громко', 'далеко', 'близко', 'много', 'мало', 'очень', 'совсем', 'почти', 'вчера', 'сегодня', 'завтра', 'всегда', 'никогда', 'иногда', 'часто', 'редко', 'скоро', 'долго', 'легко', 'тяжело', 'горячо', 'холодно',
+        // Глаголы (основные формы)
+        'быть', 'есть', 'был', 'была', 'было', 'были', 'будет', 'будешь', 'будем', 'будете', 'будут', 'делать', 'сделать', 'идти', 'ехать', 'лететь', 'жить', 'работать', 'играть', 'учиться', 'говорить', 'думать', 'видеть', 'слышать', 'знать', 'хотеть', 'мочь', 'любить',
+        // Прилагательные (краткие)
+        'хороший', 'плохой', 'большой', 'маленький', 'новый', 'старый', 'молодой', 'красивый', 'умный', 'глупый',
+        // Предлоги  
+        'в', 'на', 'за', 'под', 'над', 'перед', 'после', 'до', 'от', 'к', 'по', 'с', 'без', 'для', 'про', 'через', 'между', 'среди', 'около', 'возле'
+      ];
       
-      if (replacements === 0) {
-        // Первая замена - случайный предмет
-        const punctuation = words[i].match(/[,.\-—!?:;]$/);
-        words[i] = getObjectInCase(randomObject, 'nominative') + (punctuation ? punctuation[0] : '');
-        replacements++;
-      } else if (replacements === 1) {
-        // Вторая замена - должность геймдева
-        const punctuation = words[i].match(/[,.\-—!?:;]$/);
-        words[i] = getPositionInCase(gamedevPosition, 'nominative') + (punctuation ? punctuation[0] : '');
-        replacements++;
+      // Также пропускаем слова с глагольными окончаниями
+      const verbEndings = ['ет', 'ит', 'ать', 'еть', 'уть', 'ють', 'ешь', 'ишь', 'ем', 'им', 'ете', 'ите', 'ут', 'ят'];
+      const hasVerbEnding = verbEndings.some(ending => word.endsWith(ending));
+      
+      if (skipWords.includes(word) || word.length <= 2 || hasVerbEnding) continue;
+      
+      // Проверяем, что слово похоже на существительное (заканчивается на типичные окончания существительных)
+      const nounEndings = ['а', 'я', 'о', 'е', 'ы', 'и', 'ь', 'й', 'ка', 'ко', 'на', 'но', 'та', 'то', 'ша', 'ща', 'ма', 'па', 'ба', 'да', 'га', 'ва', 'за', 'са', 'ра', 'ла'];
+      const seemsLikeNoun = nounEndings.some(ending => word.endsWith(ending)) || word.length >= 4;
+      
+      if (seemsLikeNoun) {
+        if (replacements === 0) {
+          // Первая замена - случайный предмет
+          const punctuation = words[i].match(/[,.\-—!?:;]$/);
+          words[i] = getObjectInCase(randomObject, 'nominative') + (punctuation ? punctuation[0] : '');
+          replacements++;
+        } else if (replacements === 1) {
+          // Вторая замена - должность геймдева
+          const punctuation = words[i].match(/[,.\-—!?:;]$/);
+          words[i] = getPositionInCase(gamedevPosition, 'nominative') + (punctuation ? punctuation[0] : '');
+          replacements++;
+        }
       }
     }
     
