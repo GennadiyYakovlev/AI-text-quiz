@@ -15,12 +15,6 @@ export default function Header() {
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <button 
-              className="p-2 text-gray-500 hover:text-gray-700 transition-colors"
-              data-testid="button-settings"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
           </div>
         </div>
       </div>
