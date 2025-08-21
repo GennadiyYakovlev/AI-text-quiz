@@ -90,6 +90,7 @@ class GigaChatAPI {
               content: `Нарисуй изображение: ${prompt}`
             }
           ],
+          function_call: "auto",
           stream: false,
           update_interval: 0
         },
@@ -105,18 +106,33 @@ class GigaChatAPI {
 
       const choice = response.data.choices[0];
       
+      console.log('GigaChat response structure:', JSON.stringify(response.data, null, 2));
+      
       // Check if response contains image data
-      if (choice.message.data_for_context) {
+      if (choice.message.data_for_context && Array.isArray(choice.message.data_for_context)) {
         const imageData = choice.message.data_for_context.find(
-          item => item.content_type === 'image/jpeg' || item.content_type === 'image/png'
+          item => item.content_type && (
+            item.content_type.includes('image/jpeg') || 
+            item.content_type.includes('image/png') ||
+            item.content_type.includes('image')
+          )
         );
         
-        if (imageData) {
+        if (imageData && imageData.content) {
+          console.log('Found image data, content_type:', imageData.content_type);
           // Return base64 data URL
           return `data:${imageData.content_type};base64,${imageData.content}`;
         }
       }
 
+      // Check if image is in the text response
+      const messageContent = choice.message.content;
+      if (messageContent && messageContent.includes('base64')) {
+        console.log('Found base64 in message content');
+        return messageContent;
+      }
+
+      console.log('No image found in GigaChat response');
       throw new Error('No image generated in response');
     } catch (error: any) {
       console.error('Error generating image with GigaChat:', error?.response?.data || error.message);
