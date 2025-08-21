@@ -105,7 +105,7 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
             </span>
           </div>
           <h3 className="text-xl font-semibold text-gray-900 leading-relaxed" data-testid="text-question-title">
-            Угадай поговорку по картинке!
+            Угадай трипо-говорку по картинке!
           </h3>
         </div>
 
