@@ -200,9 +200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   async function generateAndStoreDistortedQuestion(sessionId: string, proverbData: any, questionNumber: number) {
     try {
-      // Generate image based on distorted proverb (Step 5 from rules)
-      const imageResult = await generateDistortedProverbImage(proverbData);
-
+      // Store question with text-based distorted proverb (no image generation)
       await storage.createQuizQuestion({
         sessionId,
         questionNumber,
@@ -210,8 +208,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         distortedProverb: proverbData.distorted,
         gamedevPosition: proverbData.gamedevPosition,
         randomObject: proverbData.randomObject,
-        imageUrl: imageResult.url,
-        imagePrompt: imageResult.prompt,
+        imageUrl: null, // No image generation
+        imagePrompt: null,
         correctAnswer: proverbData.original, // User should guess the original proverb
         explanation: "", // Will be generated when answered
         isAnswered: false,
@@ -220,24 +218,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pointsEarned: 0
       });
     } catch (error: any) {
-      console.error(`Error generating distorted question:`, error);
-      // Store question without image as fallback
-      await storage.createQuizQuestion({
-        sessionId,
-        questionNumber,
-        originalProverb: proverbData.original,
-        distortedProverb: proverbData.distorted,
-        gamedevPosition: proverbData.gamedevPosition,
-        randomObject: proverbData.randomObject,
-        imageUrl: null,
-        imagePrompt: null,
-        correctAnswer: proverbData.original,
-        explanation: `This question represents the proverb: ${proverbData.original}`,
-        isAnswered: false,
-        userAnswer: null,
-        similarityScore: null,
-        pointsEarned: 0
-      });
+      console.error(`Error creating distorted question:`, error);
+      throw error;
     }
   }
 

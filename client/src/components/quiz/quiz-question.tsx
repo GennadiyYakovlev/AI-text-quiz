@@ -4,7 +4,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CheckCircle, XCircle, AlertTriangle, ArrowRight, Star } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, ArrowRight, Star, Brain } from "lucide-react";
 import type { QuizSession, QuizQuestion } from "@shared/schema";
 
 interface QuizQuestionProps {
@@ -71,24 +71,20 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
 
   return (
     <Card className="overflow-hidden">
-      <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 relative">
-        {question.imageUrl && !imageError ? (
-          <img 
-            src={question.imageUrl}
-            alt="AI generated proverb illustration" 
-            className="w-full h-full object-cover" 
-            onError={handleImageError}
-            data-testid="img-proverb"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gray-100 flex items-center justify-center">
-            <div className="text-center p-6">
-              <AlertTriangle className="h-12 w-12 text-warning mx-auto mb-3" />
-              <p className="text-gray-700 font-medium">Image Generation Failed</p>
-              <p className="text-sm text-gray-500 mt-1">Unable to generate AI image for this proverb</p>
-            </div>
+      <div className="bg-gradient-to-br from-blue-50 to-purple-50 p-8">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Brain className="h-8 w-8 text-white" />
           </div>
-        )}
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Искаженная пословица:</h2>
+          <p className="text-xl text-gray-700 italic font-medium" data-testid="text-distorted-proverb">
+            "{question.distortedProverb}"
+          </p>
+          <div className="mt-4 text-sm text-gray-600">
+            <p>🎮 Должность: <span className="font-medium">{question.gamedevPosition}</span></p>
+            <p>🔧 Предмет: <span className="font-medium">{question.randomObject}</span></p>
+          </div>
+        </div>
       </div>
 
       <CardContent className="p-6">
@@ -99,10 +95,10 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
             </span>
           </div>
           <h3 className="text-xl font-semibold text-gray-900 leading-relaxed" data-testid="text-question-title">
-            Какую оригинальную пословицу представляет это изображение?
+            Какая оригинальная пословица была искажена?
           </h3>
           <p className="text-sm text-gray-600 mt-2">
-            На изображении показана искаженная версия пословицы с элементами из геймдева. Угадайте оригинальную пословицу.
+            Выше показана искаженная версия пословицы, где два слова заменены на должность из геймдева и случайный предмет. Угадайте оригинальную пословицу.
           </p>
         </div>
 
