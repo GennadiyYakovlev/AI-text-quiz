@@ -28,7 +28,10 @@ export const quizQuestions = pgTable("quiz_questions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   sessionId: varchar("session_id").notNull(),
   questionNumber: integer("question_number").notNull(),
-  proverb: text("proverb").notNull(),
+  originalProverb: text("original_proverb").notNull(), // Оригинальная пословица
+  distortedProverb: text("distorted_proverb").notNull(), // Искаженная пословица для изображения
+  gamedevPosition: text("gamedev_position").notNull(), // Должность из геймдева
+  randomObject: text("random_object").notNull(), // Случайный предмет
   imageUrl: text("image_url"),
   imagePrompt: text("image_prompt"),
   correctAnswer: text("correct_answer").notNull(),

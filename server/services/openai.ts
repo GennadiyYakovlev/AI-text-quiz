@@ -1,13 +1,15 @@
 import OpenAI from "openai";
+import { type ProverbData } from "./proverbs.js";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
   apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key"
 });
 
-export async function generateProverbImage(proverb: string): Promise<{ url: string; prompt: string }> {
+export async function generateDistortedProverbImage(proverbData: ProverbData): Promise<{ url: string; prompt: string }> {
   try {
-    const imagePrompt = `Create a beautiful, artistic visual representation of the proverb "${proverb}". The image should be symbolic, meaningful, and clearly illustrate the concept behind this proverb. Use rich colors and engaging composition suitable for an educational quiz about proverbs. Style: digital art, professional, clean.`;
+    // Генерируем изображение на основе искаженной пословицы (Шаг 5 из правил)
+    const imagePrompt = `Создай художественную визуализацию фразы "${proverbData.distorted}". Изображение должно буквально отображать элементы из этой искаженной фразы: ${proverbData.gamedevPosition} и ${proverbData.randomObject}. Стиль: цифровое искусство, красочное, для образовательной викторины. Изображение должно показывать именно то, что говорится в искаженной фразе, а не смысл оригинальной пословицы.`;
     
     const response = await openai.images.generate({
       model: "dall-e-3",
@@ -22,23 +24,23 @@ export async function generateProverbImage(proverb: string): Promise<{ url: stri
       prompt: imagePrompt
     };
   } catch (error: any) {
-    console.error("Error generating proverb image:", error);
-    throw new Error(`Failed to generate image for proverb: ${error.message}`);
+    console.error("Error generating distorted proverb image:", error);
+    throw new Error(`Failed to generate image for distorted proverb: ${error.message}`);
   }
 }
 
-export async function generateProverbExplanation(proverb: string): Promise<string> {
+export async function generateProverbExplanation(originalProverb: string, userAnswer: string): Promise<string> {
   try {
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
           role: "system",
-          content: "You are an expert in proverbs and sayings. Provide clear, concise explanations of what proverbs mean and their wisdom."
+          content: "Ты эксперт по русским пословицам и поговоркам. Объясняй их смысл понятно и интересно для разработчиков игр."
         },
         {
           role: "user",
-          content: `Explain the meaning and wisdom behind the proverb "${proverb}". Keep the explanation educational and engaging for game developers.`
+          content: `Пользователь попытался угадать пословицу "${originalProverb}" и ответил: "${userAnswer}". Объясни смысл оригинальной пословицы и почему ответ пользователя близок или далек от правильного. Ответ дай на русском языке.`
         }
       ],
     });
@@ -68,8 +70,8 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   // Calculate word overlap
   const userWordSet = new Set(userWords);
   const correctWordSet = new Set(correctWords);
-  const intersection = new Set([...userWordSet].filter(x => correctWordSet.has(x)));
-  const union = new Set([...userWordSet, ...correctWordSet]);
+  const intersection = new Set(Array.from(userWordSet).filter(x => correctWordSet.has(x)));
+  const union = new Set([...Array.from(userWordSet), ...Array.from(correctWordSet)]);
   
   // Jaccard similarity for word overlap
   const wordSimilarity = intersection.size / union.size;

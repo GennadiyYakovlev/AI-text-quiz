@@ -34,6 +34,9 @@ Game development specialists
 - Updated scoring system: 3 points for 90%+, 2 points for 70%+, 1 point for 50%+
 - Enhanced feedback system showing similarity percentage and user vs correct answers
 - Streamlined UI for focused single-question experience
+- Integrated rules from questionRules file for generating distorted Russian proverbs
+- Added gamedev position and random object substitution system
+- Updated interface to Russian language for proverb questions
 
 ## Development Status
 - Core functionality implemented with text input quiz system

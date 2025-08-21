@@ -1,8 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { generateProverbImage, generateProverbExplanation, calculateSimilarity } from "./services/openai";
-import { getRandomProverbs } from "./services/proverbs";
+import { generateDistortedProverbImage, generateProverbExplanation, calculateSimilarity } from "./services/openai";
+import { generateDistortedProverb } from "./services/proverbs";
 import { insertQuizSessionSchema, answerQuestionSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -12,7 +12,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { totalQuestions = 1 } = req.body;
       const userId = req.body.userId || null; // Optional user association
       
-      const proverbs = getRandomProverbs(totalQuestions);
+      // Генерируем искаженную пословицу по правилам
+      const proverbData = generateDistortedProverb();
       
       const session = await storage.createQuizSession({
         userId,
@@ -21,11 +22,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currentScore: 0,
         correctAnswers: 0,
         isCompleted: false,
-        questions: proverbs
+        questions: [proverbData.original] // Сохраняем оригинальную пословицу в сессии
       });
 
-      // Generate first question
-      await generateAndStoreQuestion(session.id, proverbs[0], 1);
+      // Generate first question with distorted proverb
+      await generateAndStoreDistortedQuestion(session.id, proverbData, 1);
 
       res.json({ sessionId: session.id, session });
     } catch (error: any) {
@@ -85,12 +86,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       else if (similarityScore >= 50) pointsEarned = 1;   // Partial
       else pointsEarned = 0;                              // Poor
 
+      // Generate explanation based on user's answer and original proverb
+      const explanation = await generateProverbExplanation(question.correctAnswer, userAnswer);
+
       // Update question
       await storage.updateQuizQuestion(questionId, {
         isAnswered: true,
         userAnswer,
         similarityScore,
-        pointsEarned
+        pointsEarned,
+        explanation
       });
 
       // Update session
@@ -142,11 +147,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Generate next question
-      const proverbs = session.questions as string[];
-      const nextProverb = proverbs[nextQuestionNumber - 1];
-      
-      await generateAndStoreQuestion(sessionId, nextProverb, nextQuestionNumber);
+      // For single question quiz, this shouldn't happen since we only have 1 question
+      // But if somehow we reach here, generate a new distorted proverb
+      const proverbData = generateDistortedProverb();
+      await generateAndStoreDistortedQuestion(sessionId, proverbData, nextQuestionNumber);
       
       // Update session
       await storage.updateQuizSession(sessionId, {
@@ -194,38 +198,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  async function generateAndStoreQuestion(sessionId: string, proverb: string, questionNumber: number) {
+  async function generateAndStoreDistortedQuestion(sessionId: string, proverbData: any, questionNumber: number) {
     try {
-      // Generate image and explanation in parallel
-      const [imageResult, explanation] = await Promise.all([
-        generateProverbImage(proverb),
-        generateProverbExplanation(proverb)
-      ]);
+      // Generate image based on distorted proverb (Step 5 from rules)
+      const imageResult = await generateDistortedProverbImage(proverbData);
 
       await storage.createQuizQuestion({
         sessionId,
         questionNumber,
-        proverb,
+        originalProverb: proverbData.original,
+        distortedProverb: proverbData.distorted,
+        gamedevPosition: proverbData.gamedevPosition,
+        randomObject: proverbData.randomObject,
         imageUrl: imageResult.url,
         imagePrompt: imageResult.prompt,
-        correctAnswer: proverb,
-        explanation: explanation,
+        correctAnswer: proverbData.original, // User should guess the original proverb
+        explanation: "", // Will be generated when answered
         isAnswered: false,
         userAnswer: null,
         similarityScore: null,
         pointsEarned: 0
       });
     } catch (error: any) {
-      console.error(`Error generating question for ${proverb}:`, error);
+      console.error(`Error generating distorted question:`, error);
       // Store question without image as fallback
       await storage.createQuizQuestion({
         sessionId,
         questionNumber,
-        proverb,
+        originalProverb: proverbData.original,
+        distortedProverb: proverbData.distorted,
+        gamedevPosition: proverbData.gamedevPosition,
+        randomObject: proverbData.randomObject,
         imageUrl: null,
         imagePrompt: null,
-        correctAnswer: proverb,
-        explanation: `This question represents the proverb: ${proverb}`,
+        correctAnswer: proverbData.original,
+        explanation: `This question represents the proverb: ${proverbData.original}`,
         isAnswered: false,
         userAnswer: null,
         similarityScore: null,

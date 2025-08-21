@@ -99,24 +99,24 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
             </span>
           </div>
           <h3 className="text-xl font-semibold text-gray-900 leading-relaxed" data-testid="text-question-title">
-            What proverb does this AI-generated image represent?
+            Какую оригинальную пословицу представляет это изображение?
           </h3>
           <p className="text-sm text-gray-600 mt-2">
-            Look carefully at the visual elements and symbolism in the image above.
+            На изображении показана искаженная версия пословицы с элементами из геймдева. Угадайте оригинальную пословицу.
           </p>
         </div>
 
         <div className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="proverb-answer" className="text-sm font-medium text-gray-700">
-              Your Answer:
+              Ваш ответ:
             </label>
             <Input
               id="proverb-answer"
               type="text"
               value={userAnswer}
               onChange={(e) => setUserAnswer(e.target.value)}
-              placeholder="Type the proverb that this image represents..."
+              placeholder="Введите оригинальную пословицу..."
               disabled={showFeedback || answerMutation.isPending}
               className="w-full text-lg"
               data-testid="input-user-answer"
@@ -138,11 +138,11 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
               {answerMutation.isPending ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                  Checking Answer...
+                  Проверяем ответ...
                 </>
               ) : (
                 <>
-                  Submit Answer
+                  Отправить ответ
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </>
               )}
@@ -225,7 +225,7 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
               </>
             ) : (
               <>
-                View Results
+                Посмотреть результат
                 <ArrowRight className="ml-2 h-4 w-4" />
               </>
             )}

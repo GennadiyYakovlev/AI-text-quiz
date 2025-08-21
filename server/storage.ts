@@ -68,6 +68,11 @@ export class MemStorage implements IStorage {
       ...insertSession,
       id,
       userId: insertSession.userId || null,
+      currentQuestion: insertSession.currentQuestion || 1,
+      totalQuestions: insertSession.totalQuestions || 1,
+      currentScore: insertSession.currentScore || 0,
+      correctAnswers: insertSession.correctAnswers || 0,
+      isCompleted: insertSession.isCompleted || false,
       createdAt: new Date(),
     };
     this.quizSessions.set(id, session);
@@ -97,6 +102,8 @@ export class MemStorage implements IStorage {
       imagePrompt: insertQuestion.imagePrompt || null,
       userAnswer: insertQuestion.userAnswer || null,
       similarityScore: insertQuestion.similarityScore || null,
+      isAnswered: insertQuestion.isAnswered || false,
+      pointsEarned: insertQuestion.pointsEarned || 0
     };
     this.quizQuestions.set(id, question);
     return question;
