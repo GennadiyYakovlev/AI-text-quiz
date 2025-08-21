@@ -87,7 +87,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       else pointsEarned = 0;                              // Poor
 
       // Generate explanation based on user's answer and original proverb
-      const explanation = await generateProverbExplanation(question.correctAnswer, userAnswer);
+      let explanation = "";
+      try {
+        explanation = await generateProverbExplanation(question.correctAnswer, userAnswer);
+      } catch (error) {
+        console.log("Failed to generate explanation, using fallback:", error.message);
+        explanation = `Правильный ответ: "${question.correctAnswer}". Ваш ответ: "${userAnswer}". Попробуйте снова!`;
+      }
 
       // Update question
       await storage.updateQuizQuestion(questionId, {
@@ -110,7 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         similarityScore,
         correctAnswer: question.correctAnswer,
-        explanation: question.explanation,
+        explanation: explanation,
         pointsEarned,
         newScore,
         userAnswer

@@ -28,8 +28,13 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
       return response.json();
     },
     onSuccess: (data) => {
+      console.log("Answer response data:", data);
       setFeedbackData(data);
       setShowFeedback(true);
+    },
+    onError: (error) => {
+      console.error("Error submitting answer:", error);
+      // Show error modal or feedback
     }
   });
 
