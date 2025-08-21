@@ -202,20 +202,24 @@ function generateUniversalDistortion(proverb: string, gamedevPosition: string, r
   // Простые паттерны замены для универсальности
   let distorted = proverb;
   
-  // Заменяем первое подходящее существительное на случайный предмет
+  // Заменяем первое подходящее существительное на случайный предмет (только целые слова)
   const objectWords = ['работа', 'дело', 'время', 'день', 'утро', 'вечер', 'слово', 'человек', 'друг', 'место', 'дом', 'путь', 'железо', 'платье', 'честь', 'рубль', 'одежка', 'ум', 'сани', 'телега', 'заяц', 'камень', 'вода', 'лихо', 'овощ', 'песня', 'каша', 'масло', 'саночки', 'безделье', 'поле', 'воин', 'мать', 'ученье', 'рыбак', 'цыпленок', 'осень'];
   for (const word of objectWords) {
-    if (distorted.includes(word)) {
-      distorted = distorted.replace(word, getObjectInCase(randomObject, 'nominative'));
+    // Используем регулярное выражение для замены только целых слов
+    const regex = new RegExp(`\\b${word}\\b`, 'gi');
+    if (regex.test(distorted)) {
+      distorted = distorted.replace(regex, getObjectInCase(randomObject, 'nominative'));
       break;
     }
   }
   
-  // Заменяем подходящее существительное на должность из геймдева
+  // Заменяем подходящее существительное на должность из геймдева (только целые слова)
   const positionWords = ['мастер', 'учитель', 'товарищ', 'брат', 'сын', 'отец', 'воин', 'рыбак', 'мастера', 'человек', 'человека'];
   for (const word of positionWords) {
-    if (distorted.includes(word)) {
-      distorted = distorted.replace(word, getPositionInCase(gamedevPosition, 'nominative'));
+    // Используем регулярное выражение для замены только целых слов
+    const regex = new RegExp(`\\b${word}\\b`, 'gi');
+    if (regex.test(distorted)) {
+      distorted = distorted.replace(regex, getPositionInCase(gamedevPosition, 'nominative'));
       break;
     }
   }

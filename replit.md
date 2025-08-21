@@ -33,6 +33,7 @@ Game development specialists
 - Enhanced distortion algorithm with proper Russian grammar case agreement per updated rules
 - Fixed distortion logic: now properly replaces words instead of adding them (eliminates "Слива и левел-дизайнер - пословица" pattern)
 - Enhanced noun detection: algorithm now specifically targets nouns and avoids replacing adverbs, verbs, adjectives, and service words
+- Fixed word boundary issue: now replaces only whole words, not parts of words (prevents "двумя" → "двмолотокя")
 - Changed logic: AI generates image from distorted proverb, user guesses the distorted version  
 - Simplified interface: removed stats section, results now show in modal dialog
 - Implemented text-based fallback when AI image generation fails (billing limits)
