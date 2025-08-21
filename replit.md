@@ -62,4 +62,4 @@ Game development specialists
 - Added rate limiting handling for GigaChat API (429 errors)  
 - Modal dialog redesigned: removed explanation text, kept scoring and answer comparison
 - UI updated to "Трипо-говорки" branding with Russian interface
-- AI image generation temporarily disabled for debugging phase
+- Ready for deployment with full AI image generation enabled
