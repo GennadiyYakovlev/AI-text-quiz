@@ -108,11 +108,8 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
             </span>
           </div>
           <h3 className="text-xl font-semibold text-gray-900 leading-relaxed" data-testid="text-question-title">
-            Какая искаженная пословица изображена на картинке?
+            Угадай поговорку по картинке!
           </h3>
-          <p className="text-sm text-gray-600 mt-2">
-            AI создал изображение по искаженной пословице, где два слова заменены на должность из геймдева и случайный предмет. Угадайте эту искаженную пословицу.
-          </p>
         </div>
 
         <div className="space-y-4">

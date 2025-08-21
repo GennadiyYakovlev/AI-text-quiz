@@ -36,6 +36,7 @@ Game development specialists
 - Implemented text-based fallback when AI image generation fails (billing limits)
 - Modal dialog shows points earned, similarity percentage, correct vs user answers
 - Cleaner single-screen interface without bottom score display
+- Simplified question text to "Угадай поговорку по картинке!" (removed detailed explanation)
 - Russian interface for all proverb-related content
 
 ## Development Status
