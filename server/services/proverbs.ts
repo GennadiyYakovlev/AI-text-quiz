@@ -53,10 +53,10 @@ export function generateDistortedProverb(): ProverbData {
   // Шаг 1: Придумать русскоязычную пословицу или поговорку
   const originalProverb = RUSSIAN_PROVERBS[Math.floor(Math.random() * RUSSIAN_PROVERBS.length)];
   
-  // Шаг 2: Заменить слово-существительное в пословице на должность из геймдева
+  // Шаг 2: Заменить слово-существительное в пословице на должность из геймдева (с согласованием по падежу)
   const gamedevPosition = GAMEDEV_POSITIONS[Math.floor(Math.random() * GAMEDEV_POSITIONS.length)];
   
-  // Шаг 3: Заменить еще одно слово-существительное на случайный предмет из списка
+  // Шаг 3: Заменить еще одно слово-существительное на случайный предмет (с согласованием по падежу)
   const randomObject = RANDOM_OBJECTS[Math.floor(Math.random() * RANDOM_OBJECTS.length)];
   
   // Шаг 4: Используется для генерации изображения (делается позднее в OpenAI сервисе)
@@ -70,33 +70,95 @@ export function generateDistortedProverb(): ProverbData {
   };
 }
 
-// Функция для искажения пословицы (простая замена существительных по новым правилам)
+// Функция для искажения пословицы (замена существительных с согласованием по падежу)
 function distortProverb(proverb: string, gamedevPosition: string, randomObject: string): string {
-  // Простые замены существительных в соответствии с шагами 2 и 3
+  // Замены существительных с согласованием по падежу (шаги 2 и 3 из правил)
   const replacements: Record<string, string> = {
-    "Семь раз отмерь, один раз отрежь": `Семь раз ${randomObject} отмерь, один раз ${gamedevPosition} отрежь`,
-    "Без труда не выловишь и рыбку из пруда": `Без ${randomObject} не выловишь и ${gamedevPosition} из пруда`,
-    "Что посеешь, то и пожнёшь": `Что ${gamedevPosition} посеешь, то и ${randomObject} пожнёшь`,
-    "Глаза боятся, а руки делают": `${randomObject} боится, а ${gamedevPosition} делает`,
-    "Дарёному коню в зубы не смотрят": `Дарёному ${gamedevPosition} в зубы не смотрят как ${randomObject}`,
-    "Утро вечера мудренее": `${randomObject} вечера мудренее чем ${gamedevPosition}`,
-    "На воре шапка горит": `На ${gamedevPosition} ${randomObject} горит`,
-    "Тише едешь — дальше будешь": `Тише ${randomObject} едешь — дальше ${gamedevPosition} будешь`,
-    "Не всё то золото, что блестит": `Не всё то ${randomObject}, что ${gamedevPosition} блестит`,
-    "Слово не воробей, вылетит — не поймаешь": `${randomObject} не воробей, вылетит — ${gamedevPosition} не поймаешь`,
-    "Лучше синица в руках, чем журавль в небе": `Лучше ${randomObject} в руках, чем ${gamedevPosition} в небе`,
-    "Волков бояться — в лес не ходить": `${gamedevPosition} бояться — в ${randomObject} не ходить`,
-    "Куй железо, пока горячо": `Куй ${randomObject}, пока ${gamedevPosition} горячо`,
-    "Как аукнется, так и откликнется": `Как ${randomObject} аукнется, так и ${gamedevPosition} откликнется`,
-    "В тихом омуте черти водятся": `В тихом ${randomObject} ${gamedevPosition} водятся`,
-    "Береги платье снову, а честь смолоду": `Береги ${randomObject} снову, а ${gamedevPosition} смолоду`,
-    "Не имей сто рублей, а имей сто друзей": `Не имей сто ${randomObject}, а имей сто ${gamedevPosition}`,
-    "Встречают по одёжке, а провожают по уму": `Встречают по ${randomObject}, а провожают по ${gamedevPosition}`,
-    "Терпение и труд всё перетрут": `${randomObject} и труд всё ${gamedevPosition} перетрут`,
-    "После драки кулаками не машут": `После ${randomObject} ${gamedevPosition} не машут`
+    "Семь раз отмерь, один раз отрежь": `Семь раз ${getObjectInCase(randomObject, 'accusative')} отмерь, один раз ${getPositionInCase(gamedevPosition, 'nominative')} отрежь`,
+    "Без труда не выловишь и рыбку из пруда": `Без ${getObjectInCase(randomObject, 'genitive')} не выловишь и ${getPositionInCase(gamedevPosition, 'accusative')} из пруда`,
+    "Что посеешь, то и пожнёшь": `Что ${getPositionInCase(gamedevPosition, 'accusative')} посеешь, то и ${getObjectInCase(randomObject, 'accusative')} пожнёшь`,
+    "Глаза боятся, а руки делают": `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} боится, а ${getPositionInCase(gamedevPosition, 'nominative')} делает`,
+    "Дарёному коню в зубы не смотрят": `Дарёному ${getPositionInCase(gamedevPosition, 'dative')} в зубы не смотрят на ${getObjectInCase(randomObject, 'accusative')}`,
+    "Утро вечера мудренее": `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} вечера мудренее чем ${getPositionInCase(gamedevPosition, 'nominative')}`,
+    "На воре шапка горит": `На ${getPositionInCase(gamedevPosition, 'prepositional')} ${getObjectInCase(randomObject, 'nominative')} горит`,
+    "Тише едешь — дальше будешь": `Тише ${getObjectInCase(randomObject, 'instrumental')} едешь — дальше ${getPositionInCase(gamedevPosition, 'nominative')} будешь`,
+    "Не всё то золото, что блестит": `Не всё то ${getObjectInCase(randomObject, 'nominative')}, что ${getPositionInCase(gamedevPosition, 'nominative')} блестит`,
+    "Слово не воробей, вылетит — не поймаешь": `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} не воробей, вылетит — ${getPositionInCase(gamedevPosition, 'nominative')} не поймаешь`,
+    "Лучше синица в руках, чем журавль в небе": `Лучше ${getObjectInCase(randomObject, 'nominative')} в руках, чем ${getPositionInCase(gamedevPosition, 'nominative')} в небе`,
+    "Волков бояться — в лес не ходить": `${capitalizeFirst(getPositionInCase(gamedevPosition, 'genitive'))} бояться — в ${getObjectInCase(randomObject, 'accusative')} не ходить`,
+    "Куй железо, пока горячо": `Куй ${getObjectInCase(randomObject, 'accusative')}, пока ${getPositionInCase(gamedevPosition, 'nominative')} горячо`,
+    "Как аукнется, так и откликнется": `Как ${getObjectInCase(randomObject, 'nominative')} аукнется, так и ${getPositionInCase(gamedevPosition, 'nominative')} откликнется`,
+    "В тихом омуте черти водятся": `В тихом ${getObjectInCase(randomObject, 'prepositional')} ${getPositionInCase(gamedevPosition, 'nominative')} водятся`,
+    "Береги платье снову, а честь смолоду": `Береги ${getObjectInCase(randomObject, 'accusative')} снову, а ${getPositionInCase(gamedevPosition, 'accusative')} смолоду`,
+    "Не имей сто рублей, а имей сто друзей": `Не имей сто ${getObjectInCase(randomObject, 'genitive')}, а имей сто ${getPositionInCase(gamedevPosition, 'genitive')}`,
+    "Встречают по одёжке, а провожают по уму": `Встречают по ${getObjectInCase(randomObject, 'dative')}, а провожают по ${getPositionInCase(gamedevPosition, 'dative')}`,
+    "Терпение и труд всё перетрут": `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} и труд всё ${getPositionInCase(gamedevPosition, 'accusative')} перетрут`,
+    "После драки кулаками не машут": `После ${getObjectInCase(randomObject, 'genitive')} ${getPositionInCase(gamedevPosition, 'instrumental')} не машут`
   };
 
-  return replacements[proverb] || `${randomObject} с ${gamedevPosition} делают чудеса`;
+  return replacements[proverb] || `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} с ${getPositionInCase(gamedevPosition, 'instrumental')} делают чудеса`;
+}
+
+// Функции для согласования по падежам (упрощенная версия)
+function getObjectInCase(object: string, grammaticalCase: string): string {
+  // Согласование предметов по падежам
+  const cases: Record<string, Record<string, string>> = {
+    // Фрукты
+    "яблоко": { nominative: "яблоко", accusative: "яблоко", genitive: "яблока", dative: "яблоку", instrumental: "яблоком", prepositional: "яблоке" },
+    "груша": { nominative: "груша", accusative: "грушу", genitive: "груши", dative: "груше", instrumental: "грушей", prepositional: "груше" },
+    "банан": { nominative: "банан", accusative: "банан", genitive: "банана", dative: "банану", instrumental: "бананом", prepositional: "банане" },
+    "апельсин": { nominative: "апельсин", accusative: "апельсин", genitive: "апельсина", dative: "апельсину", instrumental: "апельсином", prepositional: "апельсине" },
+    "лимон": { nominative: "лимон", accusative: "лимон", genitive: "лимона", dative: "лимону", instrumental: "лимоном", prepositional: "лимоне" },
+    "вишня": { nominative: "вишня", accusative: "вишню", genitive: "вишни", dative: "вишне", instrumental: "вишней", prepositional: "вишне" },
+    "слива": { nominative: "слива", accusative: "сливу", genitive: "сливы", dative: "сливе", instrumental: "сливой", prepositional: "сливе" },
+    "персик": { nominative: "персик", accusative: "персик", genitive: "персика", dative: "персику", instrumental: "персиком", prepositional: "персике" },
+    // Овощи
+    "морковь": { nominative: "морковь", accusative: "морковь", genitive: "моркови", dative: "моркови", instrumental: "морковью", prepositional: "моркови" },
+    "картошка": { nominative: "картошка", accusative: "картошку", genitive: "картошки", dative: "картошке", instrumental: "картошкой", prepositional: "картошке" },
+    "капуста": { nominative: "капуста", accusative: "капусту", genitive: "капусты", dative: "капусте", instrumental: "капустой", prepositional: "капусте" },
+    "огурец": { nominative: "огурец", accusative: "огурец", genitive: "огурца", dative: "огурцу", instrumental: "огурцом", prepositional: "огурце" },
+    "помидор": { nominative: "помидор", accusative: "помидор", genitive: "помидора", dative: "помидору", instrumental: "помидором", prepositional: "помидоре" },
+    "лук": { nominative: "лук", accusative: "лук", genitive: "лука", dative: "луку", instrumental: "луком", prepositional: "луке" },
+    "чеснок": { nominative: "чеснок", accusative: "чеснок", genitive: "чеснока", dative: "чесноку", instrumental: "чесноком", prepositional: "чесноке" },
+    "свекла": { nominative: "свекла", accusative: "свеклу", genitive: "свеклы", dative: "свекле", instrumental: "свеклой", prepositional: "свекле" },
+    // Инструменты
+    "молоток": { nominative: "молоток", accusative: "молоток", genitive: "молотка", dative: "молотку", instrumental: "молотком", prepositional: "молотке" },
+    "отвертка": { nominative: "отвертка", accusative: "отвертку", genitive: "отвертки", dative: "отвертке", instrumental: "отверткой", prepositional: "отвертке" },
+    "дрель": { nominative: "дрель", accusative: "дрель", genitive: "дрели", dative: "дрели", instrumental: "дрелью", prepositional: "дрели" },
+    "пила": { nominative: "пила", accusative: "пилу", genitive: "пилы", dative: "пиле", instrumental: "пилой", prepositional: "пиле" },
+    "гвоздь": { nominative: "гвоздь", accusative: "гвоздь", genitive: "гвоздя", dative: "гвоздю", instrumental: "гвоздем", prepositional: "гвозде" },
+    "винт": { nominative: "винт", accusative: "винт", genitive: "винта", dative: "винту", instrumental: "винтом", prepositional: "винте" },
+    "рубанок": { nominative: "рубанок", accusative: "рубанок", genitive: "рубанка", dative: "рубанку", instrumental: "рубанком", prepositional: "рубанке" },
+    "уровень": { nominative: "уровень", accusative: "уровень", genitive: "уровня", dative: "уровню", instrumental: "уровнем", prepositional: "уровне" }
+  };
+  
+  return cases[object]?.[grammaticalCase] || object;
+}
+
+function getPositionInCase(position: string, grammaticalCase: string): string {
+  // Согласование должностей по падежам
+  const cases: Record<string, Record<string, string>> = {
+    "программист": { nominative: "программист", accusative: "программиста", genitive: "программиста", dative: "программисту", instrumental: "программистом", prepositional: "программисте" },
+    "художник": { nominative: "художник", accusative: "художника", genitive: "художника", dative: "художнику", instrumental: "художником", prepositional: "художнике" },
+    "дизайнер": { nominative: "дизайнер", accusative: "дизайнера", genitive: "дизайнера", dative: "дизайнеру", instrumental: "дизайнером", prepositional: "дизайнере" },
+    "тестировщик": { nominative: "тестировщик", accusative: "тестировщика", genitive: "тестировщика", dative: "тестировщику", instrumental: "тестировщиком", prepositional: "тестировщике" },
+    "продюсер": { nominative: "продюсер", accusative: "продюсера", genitive: "продюсера", dative: "продюсеру", instrumental: "продюсером", prepositional: "продюсере" },
+    "аниматор": { nominative: "аниматор", accusative: "аниматора", genitive: "аниматора", dative: "аниматору", instrumental: "аниматором", prepositional: "аниматоре" },
+    "композитор": { nominative: "композитор", accusative: "композитора", genitive: "композитора", dative: "композитору", instrumental: "композитором", prepositional: "композиторе" },
+    "сценарист": { nominative: "сценарист", accusative: "сценариста", genitive: "сценариста", dative: "сценаристу", instrumental: "сценаристом", prepositional: "сценаристе" },
+    "владелец компании": { nominative: "владелец компании", accusative: "владельца компании", genitive: "владельца компании", dative: "владельцу компании", instrumental: "владельцем компании", prepositional: "владельце компании" },
+    "менеджер проекта": { nominative: "менеджер проекта", accusative: "менеджера проекта", genitive: "менеджера проекта", dative: "менеджеру проекта", instrumental: "менеджером проекта", prepositional: "менеджере проекта" },
+    "левел-дизайнер": { nominative: "левел-дизайнер", accusative: "левел-дизайнера", genitive: "левел-дизайнера", dative: "левел-дизайнеру", instrumental: "левел-дизайнером", prepositional: "левел-дизайнере" },
+    "UI-дизайнер": { nominative: "UI-дизайнер", accusative: "UI-дизайнера", genitive: "UI-дизайнера", dative: "UI-дизайнеру", instrumental: "UI-дизайнером", prepositional: "UI-дизайнере" },
+    "3D-моделлер": { nominative: "3D-моделлер", accusative: "3D-моделлера", genitive: "3D-моделлера", dative: "3D-моделлеру", instrumental: "3D-моделлером", prepositional: "3D-моделлере" },
+    "геймдизайнер": { nominative: "геймдизайнер", accusative: "геймдизайнера", genitive: "геймдизайнера", dative: "геймдизайнеру", instrumental: "геймдизайнером", prepositional: "геймдизайнере" }
+  };
+  
+  return cases[position]?.[grammaticalCase] || position;
+}
+
+function capitalizeFirst(str: string): string {
+  return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
 export function getRandomProverbs(count: number): string[] {

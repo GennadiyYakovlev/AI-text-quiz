@@ -30,7 +30,7 @@ Game development specialists
 ## Recent Changes
 - Updated proverb generation following clarified questionRules (4-step process)
 - Step 1: Select Russian proverb, Step 2: Replace noun with gamedev position, Step 3: Replace another noun with random object, Step 4: Generate AI image
-- Simplified distortion algorithm per updated rules (removed complex grammar agreement)
+- Enhanced distortion algorithm with proper Russian grammar case agreement per updated rules
 - Changed logic: AI generates image from distorted proverb, user guesses the distorted version  
 - Simplified interface: removed stats section, results now show in modal dialog
 - Implemented text-based fallback when AI image generation fails (billing limits)
