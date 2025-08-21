@@ -106,9 +106,24 @@ class GigaChatAPI {
 
       const choice = response.data.choices[0];
       
-      console.log('GigaChat response structure:', JSON.stringify(response.data, null, 2));
+      console.log('GigaChat response content:', choice.message.content);
       
-      // Check if response contains image data
+      // Check if image is in the text response as file ID
+      const messageContent = choice.message.content;
+      if (messageContent && messageContent.includes('<img src=')) {
+        console.log('Found image file ID in message content');
+        const fileIdMatch = messageContent.match(/src="([^"]+)"/);
+        if (fileIdMatch) {
+          const fileId = fileIdMatch[1];
+          console.log('Extracting file ID:', fileId);
+          
+          // Download the image using the file ID
+          const imageData = await this.downloadImageFile(fileId);
+          return `data:image/jpeg;base64,${imageData}`;
+        }
+      }
+      
+      // Check if response contains image data in data_for_context
       if (choice.message.data_for_context && Array.isArray(choice.message.data_for_context)) {
         const imageData = choice.message.data_for_context.find(
           item => item.content_type && (
@@ -122,21 +137,6 @@ class GigaChatAPI {
           console.log('Found image data, content_type:', imageData.content_type);
           // Return base64 data URL
           return `data:${imageData.content_type};base64,${imageData.content}`;
-        }
-      }
-
-      // Check if image is in the text response as file ID
-      const messageContent = choice.message.content;
-      if (messageContent && messageContent.includes('<img src=')) {
-        console.log('Found image file ID in message content');
-        const fileIdMatch = messageContent.match(/src="([^"]+)"/);
-        if (fileIdMatch) {
-          const fileId = fileIdMatch[1];
-          console.log('Extracting file ID:', fileId);
-          
-          // Download the image using the file ID
-          const imageData = await this.downloadImageFile(fileId);
-          return `data:image/jpeg;base64,${imageData}`;
         }
       }
 
