@@ -58,9 +58,9 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   const normalizedUser = normalize(userAnswer);
   const normalizedCorrect = normalize(correctAnswer);
   
-  console.log("Calculating similarity:");
-  console.log("User answer (normalized):", normalizedUser);
-  console.log("Correct answer (normalized):", normalizedCorrect);
+  // console.log("Calculating similarity:");
+  // console.log("User answer (normalized):", normalizedUser);
+  // console.log("Correct answer (normalized):", normalizedCorrect);
   
   // Check for empty answers
   if (!normalizedUser || !normalizedCorrect) {
@@ -76,8 +76,8 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   const userWords = normalizedUser.split(/\s+/).filter(word => word.length > 0);
   const correctWords = normalizedCorrect.split(/\s+/).filter(word => word.length > 0);
   
-  console.log("User words:", userWords);
-  console.log("Correct words:", correctWords);
+  // console.log("User words:", userWords);
+  // console.log("Correct words:", correctWords);
   
   // If no words, return 0
   if (userWords.length === 0 || correctWords.length === 0) {
@@ -91,7 +91,7 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   const union = new Set([...Array.from(userWordSet), ...Array.from(correctWordSet)]);
   
   const wordSimilarity = intersection.size / union.size;
-  console.log("Word similarity (Jaccard):", wordSimilarity);
+  // console.log("Word similarity (Jaccard):", wordSimilarity);
   
   // Bonus for correct word order
   let sequenceBonus = 0;
@@ -101,11 +101,11 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
       sequenceBonus += 1 / maxLength;
     }
   }
-  console.log("Sequence bonus:", sequenceBonus);
+  // console.log("Sequence bonus:", sequenceBonus);
   
   // Combine similarities: 80% word overlap + 20% sequence bonus
   const totalSimilarity = Math.round((wordSimilarity * 0.8 + sequenceBonus * 0.2) * 100);
-  console.log("Total similarity:", totalSimilarity);
+  // console.log("Total similarity:", totalSimilarity);
   
   return Math.max(0, Math.min(100, totalSimilarity));
 }

@@ -1,4 +1,4 @@
-// Русскоязычные пословицы и поговорки для викторины
+// Русскоязычные пословицы и поговорки для викторины (расширенная база для большего разнообразия)
 export const RUSSIAN_PROVERBS = [
   "Семь раз отмерь, один раз отрежь",
   "Без труда не выловишь и рыбку из пруда",
@@ -19,7 +19,37 @@ export const RUSSIAN_PROVERBS = [
   "Не имей сто рублей, а имей сто друзей",
   "Встречают по одёжке, а провожают по уму",
   "Терпение и труд всё перетрут",
-  "После драки кулаками не машут"
+  "После драки кулаками не машут",
+  "Близок локоть, да не укусишь",
+  "Готовь сани летом, а телегу зимой",
+  "Делу время, потехе час",
+  "За двумя зайцами погонишься, ни одного не поймаешь",
+  "Кто рано встаёт, тому Бог подаёт",
+  "Лес рубят — щепки летят",
+  "На чужой каравай рот не разевай",
+  "Не буди лихо, пока оно тихо",
+  "Под лежачий камень вода не течёт",
+  "Работа не волк, в лес не убежит",
+  "С волками жить — по-волчьи выть",
+  "Тяжело в учении, легко в бою",
+  "Человек предполагает, а Бог располагает",
+  "Что нас не убивает, то делает нас сильнее",
+  "Век живи, век учись",
+  "Всякому овощу своё время",
+  "Где тонко, там и рвётся",
+  "Дело мастера боится",
+  "Из песни слова не выкинешь",
+  "Кашу маслом не испортишь",
+  "Любишь кататься, люби и саночки возить",
+  "Маленькое дело лучше большого безделья",
+  "Не место красит человека, а человек место",
+  "Один в поле не воин",
+  "Повторенье — мать ученья",
+  "Рыбак рыбака видит издалека",
+  "Скажи мне, кто твой друг, и я скажу, кто ты",
+  "Ум хорошо, а два лучше",
+  "Хорошо там, где нас нет",
+  "Цыплят по осени считают"
 ];
 
 // Должности в геймдеве
@@ -96,7 +126,13 @@ function distortProverb(proverb: string, gamedevPosition: string, randomObject: 
     "После драки кулаками не машут": `После ${getObjectInCase(randomObject, 'genitive')} ${getPositionInCase(gamedevPosition, 'instrumental')} не машут`
   };
 
-  return replacements[proverb] || `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} с ${getPositionInCase(gamedevPosition, 'instrumental')} делают чудеса`;
+  // Если есть готовый шаблон - используем его
+  if (replacements[proverb]) {
+    return replacements[proverb];
+  }
+  
+  // Для новых пословиц используем более универсальную замену
+  return generateUniversalDistortion(proverb, gamedevPosition, randomObject);
 }
 
 // Функции для согласования по падежам (упрощенная версия)
@@ -159,6 +195,37 @@ function getPositionInCase(position: string, grammaticalCase: string): string {
 
 function capitalizeFirst(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+// Универсальная функция для искажения любых пословиц
+function generateUniversalDistortion(proverb: string, gamedevPosition: string, randomObject: string): string {
+  // Простые паттерны замены для универсальности
+  let distorted = proverb;
+  
+  // Заменяем первое подходящее существительное на случайный предмет
+  const objectWords = ['работа', 'дело', 'время', 'день', 'утро', 'вечер', 'слово', 'человек', 'друг', 'место', 'дом', 'путь'];
+  for (const word of objectWords) {
+    if (distorted.includes(word)) {
+      distorted = distorted.replace(word, getObjectInCase(randomObject, 'nominative'));
+      break;
+    }
+  }
+  
+  // Заменяем подходящее существительное на должность из геймдева
+  const positionWords = ['мастер', 'учитель', 'товарищ', 'брат', 'сын', 'отец', 'воин', 'рыбак'];
+  for (const word of positionWords) {
+    if (distorted.includes(word)) {
+      distorted = distorted.replace(word, getPositionInCase(gamedevPosition, 'nominative'));
+      break;
+    }
+  }
+  
+  // Если замены не произошло, добавляем в конец фразы
+  if (distorted === proverb) {
+    distorted = `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} и ${getPositionInCase(gamedevPosition, 'nominative')} - ${proverb.toLowerCase()}`;
+  }
+  
+  return distorted;
 }
 
 export function getRandomProverbs(count: number): string[] {
