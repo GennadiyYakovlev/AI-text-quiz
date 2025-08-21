@@ -176,6 +176,15 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
             
             {feedbackData && (
               <div className="space-y-4">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-primary mb-2">
+                    +{feedbackData.pointsEarned} очков
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    Сходство: {feedbackData.similarityScore}%
+                  </div>
+                </div>
+                
                 <div className="space-y-3">
                   <div className="space-y-2">
                     <div className="p-3 bg-green-50 rounded-lg">
@@ -189,12 +198,6 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
                       </div>
                     )}
                   </div>
-                  
-                  {feedbackData.explanation && (
-                    <div>
-                      <p className="text-sm text-gray-600">{feedbackData.explanation}</p>
-                    </div>
-                  )}
                 </div>
                 
                 <Button 

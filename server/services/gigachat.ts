@@ -143,6 +143,58 @@ class GigaChatAPI {
       console.log('No image found in GigaChat response');
       throw new Error('No image generated in response');
     } catch (error: any) {
+      if (error?.response?.status === 429) {
+        console.log('GigaChat rate limit hit, waiting 5 seconds...');
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        
+        // Try once more after waiting
+        try {
+          const token = await this.getAccessToken();
+          
+          const retryResponse = await axios.post<GigaChatResponse>(
+            'https://gigachat.devices.sberbank.ru/api/v1/chat/completions',
+            {
+              model: 'GigaChat-Plus',
+              messages: [
+                {
+                  role: 'user',
+                  content: `Нарисуй изображение: ${prompt}`
+                }
+              ],
+              function_call: "auto",
+              stream: false,
+              update_interval: 0
+            },
+            {
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                Authorization: `Bearer ${token}`
+              },
+              httpsAgent: this.httpsAgent
+            }
+          );
+
+          const retryChoice = retryResponse.data.choices[0];
+          const retryContent = retryChoice.message.content;
+          
+          if (retryContent && retryContent.includes('<img src=')) {
+            const fileIdMatch = retryContent.match(/src="([^"]+)"/);
+            if (fileIdMatch) {
+              const fileId = fileIdMatch[1];
+              console.log('Retry successful, extracting file ID:', fileId);
+              const imageData = await this.downloadImageFile(fileId);
+              return `data:image/jpeg;base64,${imageData}`;
+            }
+          }
+          
+          throw new Error('Retry failed - no image in response');
+        } catch (retryError: any) {
+          console.error('GigaChat retry also failed:', retryError?.response?.data || retryError.message);
+          throw new Error('GigaChat rate limited and retry failed');
+        }
+      }
+      
       console.error('Error generating image with GigaChat:', error?.response?.data || error.message);
       throw new Error('Failed to generate image with GigaChat');
     }
