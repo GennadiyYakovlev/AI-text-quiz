@@ -125,11 +125,19 @@ class GigaChatAPI {
         }
       }
 
-      // Check if image is in the text response
+      // Check if image is in the text response as file ID
       const messageContent = choice.message.content;
-      if (messageContent && messageContent.includes('base64')) {
-        console.log('Found base64 in message content');
-        return messageContent;
+      if (messageContent && messageContent.includes('<img src=')) {
+        console.log('Found image file ID in message content');
+        const fileIdMatch = messageContent.match(/src="([^"]+)"/);
+        if (fileIdMatch) {
+          const fileId = fileIdMatch[1];
+          console.log('Extracting file ID:', fileId);
+          
+          // Download the image using the file ID
+          const imageData = await this.downloadImageFile(fileId);
+          return `data:image/jpeg;base64,${imageData}`;
+        }
       }
 
       console.log('No image found in GigaChat response');
@@ -137,6 +145,32 @@ class GigaChatAPI {
     } catch (error: any) {
       console.error('Error generating image with GigaChat:', error?.response?.data || error.message);
       throw new Error('Failed to generate image with GigaChat');
+    }
+  }
+
+  async downloadImageFile(fileId: string): Promise<string> {
+    try {
+      const token = await this.getAccessToken();
+      
+      const response = await axios.get(
+        `https://gigachat.devices.sberbank.ru/api/v1/files/${fileId}/content`,
+        {
+          headers: {
+            Accept: 'application/jpg',
+            Authorization: `Bearer ${token}`
+          },
+          responseType: 'arraybuffer',
+          httpsAgent: this.httpsAgent
+        }
+      );
+
+      // Convert arraybuffer to base64
+      const base64 = Buffer.from(response.data).toString('base64');
+      console.log('Downloaded image file, size:', base64.length);
+      return base64;
+    } catch (error: any) {
+      console.error('Error downloading GigaChat image file:', error?.response?.data || error.message);
+      throw new Error('Failed to download image from GigaChat');
     }
   }
 

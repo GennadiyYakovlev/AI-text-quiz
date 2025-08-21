@@ -53,4 +53,5 @@ Game development specialists
 - User-friendly placeholder text updated for better engagement
 - Integrated GigaChat API as OpenAI alternative for Russian language support
 - Modal dialog shows both correct answer and user's answer for clarity
-- Needs GigaChat API credentials for AI image generation and explanations
+- GigaChat API fully integrated with file download support for image generation
+- Hybrid AI system: GigaChat (free) + OpenAI fallback for maximum reliability
