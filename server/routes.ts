@@ -91,13 +91,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Minimum threshold - no points for very poor answers
       if (similarityScore < 20) pointsEarned = 0;
 
-      // Generate explanation using GigaChat
+      // Try GigaChat first, then OpenAI fallback for explanations
       let explanation = "";
       try {
         explanation = await generateAnswerExplanationGiga(question.originalProverb, question.correctAnswer, userAnswer);
       } catch (error: any) {
-        console.log("Failed to generate explanation with GigaChat, using fallback:", error.message);
-        explanation = `Правильный ответ: "${question.correctAnswer}". Ваш ответ: "${userAnswer}". Попробуйте снова!`;
+        console.log("GigaChat explanation failed, trying OpenAI:", error.message);
+        try {
+          explanation = await generateProverbExplanation(question.correctAnswer, userAnswer);
+        } catch (openaiError: any) {
+          console.log("Both AI services failed, using fallback:", openaiError.message);
+          explanation = `Правильный ответ: "${question.correctAnswer}". Ваш ответ: "${userAnswer}". Попробуйте снова!`;
+        }
       }
 
       // Update question
@@ -212,9 +217,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   async function generateAndStoreDistortedQuestion(sessionId: string, proverbData: any, questionNumber: number) {
     try {
-      // Generate image based on distorted proverb using GigaChat (Step 5 from rules)
-      const imageUrl = await generateDistortedProverbImageGiga(proverbData.distorted);
-      const imageResult = { url: imageUrl, prompt: proverbData.distorted };
+      // Try GigaChat first, fallback to OpenAI if needed (Step 5 from rules)
+      let imageResult;
+      try {
+        const imageUrl = await generateDistortedProverbImageGiga(proverbData.distorted);
+        imageResult = { url: imageUrl, prompt: proverbData.distorted };
+      } catch (error) {
+        console.log('GigaChat failed, trying OpenAI fallback');
+        imageResult = await generateDistortedProverbImage(proverbData);
+      }
 
       await storage.createQuizQuestion({
         sessionId,
