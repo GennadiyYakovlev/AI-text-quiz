@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateDistortedProverbImage, generateProverbExplanation, calculateSimilarity } from "./services/openai";
+import { generateDistortedProverbImageGiga, generateAnswerExplanationGiga } from "./services/gigachat";
 import { generateDistortedProverb } from "./services/proverbs";
 import { insertQuizSessionSchema, answerQuestionSchema } from "@shared/schema";
 
@@ -90,12 +91,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Minimum threshold - no points for very poor answers
       if (similarityScore < 20) pointsEarned = 0;
 
-      // Generate explanation based on user's answer and original proverb
+      // Generate explanation using GigaChat
       let explanation = "";
       try {
-        explanation = await generateProverbExplanation(question.correctAnswer, userAnswer);
+        explanation = await generateAnswerExplanationGiga(question.originalProverb, question.correctAnswer, userAnswer);
       } catch (error: any) {
-        console.log("Failed to generate explanation, using fallback:", error.message);
+        console.log("Failed to generate explanation with GigaChat, using fallback:", error.message);
         explanation = `Правильный ответ: "${question.correctAnswer}". Ваш ответ: "${userAnswer}". Попробуйте снова!`;
       }
 
@@ -210,8 +211,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   async function generateAndStoreDistortedQuestion(sessionId: string, proverbData: any, questionNumber: number) {
     try {
-      // Generate image based on distorted proverb (Step 5 from rules)
-      const imageResult = await generateDistortedProverbImage(proverbData);
+      // Generate image based on distorted proverb using GigaChat (Step 5 from rules)
+      const imageUrl = await generateDistortedProverbImageGiga(proverbData.distorted);
+      const imageResult = { url: imageUrl, prompt: proverbData.distorted };
 
       await storage.createQuizQuestion({
         sessionId,
