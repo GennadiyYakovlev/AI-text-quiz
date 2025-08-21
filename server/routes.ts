@@ -90,7 +90,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let explanation = "";
       try {
         explanation = await generateProverbExplanation(question.correctAnswer, userAnswer);
-      } catch (error) {
+      } catch (error: any) {
         console.log("Failed to generate explanation, using fallback:", error.message);
         explanation = `Правильный ответ: "${question.correctAnswer}". Ваш ответ: "${userAnswer}". Попробуйте снова!`;
       }

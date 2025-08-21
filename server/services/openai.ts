@@ -53,39 +53,59 @@ export async function generateProverbExplanation(originalProverb: string, userAn
 }
 
 export function calculateSimilarity(userAnswer: string, correctAnswer: string): number {
-  // Simple similarity calculation based on word matching and order
-  const normalize = (str: string) => str.toLowerCase().trim().replace(/[^\w\s]/g, '');
+  // Normalize both strings - remove punctuation, convert to lowercase, trim whitespace
+  const normalize = (str: string) => str.toLowerCase().trim().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ');
   const normalizedUser = normalize(userAnswer);
   const normalizedCorrect = normalize(correctAnswer);
+  
+  console.log("Calculating similarity:");
+  console.log("User answer (normalized):", normalizedUser);
+  console.log("Correct answer (normalized):", normalizedCorrect);
+  
+  // Check for empty answers
+  if (!normalizedUser || !normalizedCorrect) {
+    return 0;
+  }
   
   // Exact match
   if (normalizedUser === normalizedCorrect) {
     return 100;
   }
   
-  // Split into words
-  const userWords = normalizedUser.split(/\s+/);
-  const correctWords = normalizedCorrect.split(/\s+/);
+  // Split into words and filter out empty strings
+  const userWords = normalizedUser.split(/\s+/).filter(word => word.length > 0);
+  const correctWords = normalizedCorrect.split(/\s+/).filter(word => word.length > 0);
   
-  // Calculate word overlap
+  console.log("User words:", userWords);
+  console.log("Correct words:", correctWords);
+  
+  // If no words, return 0
+  if (userWords.length === 0 || correctWords.length === 0) {
+    return 0;
+  }
+  
+  // Calculate word overlap using Jaccard similarity
   const userWordSet = new Set(userWords);
   const correctWordSet = new Set(correctWords);
   const intersection = new Set(Array.from(userWordSet).filter(x => correctWordSet.has(x)));
   const union = new Set([...Array.from(userWordSet), ...Array.from(correctWordSet)]);
   
-  // Jaccard similarity for word overlap
   const wordSimilarity = intersection.size / union.size;
+  console.log("Word similarity (Jaccard):", wordSimilarity);
   
-  // Bonus for correct word order (partial sequence matching)
+  // Bonus for correct word order
   let sequenceBonus = 0;
+  const maxLength = Math.max(userWords.length, correctWords.length);
   for (let i = 0; i < Math.min(userWords.length, correctWords.length); i++) {
     if (userWords[i] === correctWords[i]) {
-      sequenceBonus += 0.1;
+      sequenceBonus += 1 / maxLength;
     }
   }
+  console.log("Sequence bonus:", sequenceBonus);
   
-  // Combine similarities and cap at 100
-  const totalSimilarity = Math.min(100, Math.round((wordSimilarity * 80 + sequenceBonus * 20) * 100));
+  // Combine similarities: 80% word overlap + 20% sequence bonus
+  const totalSimilarity = Math.round((wordSimilarity * 0.8 + sequenceBonus * 0.2) * 100);
+  console.log("Total similarity:", totalSimilarity);
   
-  return Math.max(0, totalSimilarity);
+  return Math.max(0, Math.min(100, totalSimilarity));
 }
