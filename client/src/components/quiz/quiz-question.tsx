@@ -204,7 +204,6 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
                   </div>
                   {feedbackData.explanation && (
                     <div>
-                      <span className="text-sm font-medium text-gray-700">Объяснение:</span>
                       <p className="text-sm text-gray-600 mt-1">{feedbackData.explanation}</p>
                     </div>
                   )}
