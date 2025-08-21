@@ -194,17 +194,9 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
                 </div>
                 
                 <div className="space-y-3">
-                  <div>
-                    <span className="text-sm font-medium text-gray-700">Ваш ответ:</span>
-                    <p className="text-sm text-gray-900 mt-1">{feedbackData.userAnswer}</p>
-                  </div>
-                  <div>
-                    <span className="text-sm font-medium text-gray-700">Правильный ответ:</span>
-                    <p className="text-sm text-gray-900 mt-1">{feedbackData.correctAnswer}</p>
-                  </div>
                   {feedbackData.explanation && (
                     <div>
-                      <p className="text-sm text-gray-600 mt-1">{feedbackData.explanation}</p>
+                      <p className="text-sm text-gray-600">{feedbackData.explanation}</p>
                     </div>
                   )}
                 </div>
