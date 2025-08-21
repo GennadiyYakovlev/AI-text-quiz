@@ -123,7 +123,8 @@ function distortProverb(proverb: string, gamedevPosition: string, randomObject: 
     "Не имей сто рублей, а имей сто друзей": `Не имей сто ${getObjectInCase(randomObject, 'genitive')}, а имей сто ${getPositionInCase(gamedevPosition, 'genitive')}`,
     "Встречают по одёжке, а провожают по уму": `Встречают по ${getObjectInCase(randomObject, 'dative')}, а провожают по ${getPositionInCase(gamedevPosition, 'dative')}`,
     "Терпение и труд всё перетрут": `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} и труд всё ${getPositionInCase(gamedevPosition, 'accusative')} перетрут`,
-    "После драки кулаками не машут": `После ${getObjectInCase(randomObject, 'genitive')} ${getPositionInCase(gamedevPosition, 'instrumental')} не машут`
+    "После драки кулаками не машут": `После ${getObjectInCase(randomObject, 'genitive')} ${getPositionInCase(gamedevPosition, 'instrumental')} не машут`,
+    "Дело мастера боится": `${capitalizeFirst(getObjectInCase(randomObject, 'nominative'))} ${getPositionInCase(gamedevPosition, 'genitive')} боится`
   };
 
   // Если есть готовый шаблон - используем его

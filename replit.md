@@ -34,6 +34,7 @@ Game development specialists
 - Fixed distortion logic: now properly replaces words instead of adding them (eliminates "Слива и левел-дизайнер - пословица" pattern)
 - Enhanced noun detection: algorithm now specifically targets nouns and avoids replacing adverbs, verbs, adjectives, and service words
 - Fixed word boundary issue: now replaces only whole words, not parts of words (prevents "двумя" → "двмолотокя")
+- Added missing "Дело мастера боится" template with correct genitive case agreement
 - Changed logic: AI generates image from distorted proverb, user guesses the distorted version  
 - Simplified interface: removed stats section, results now show in modal dialog
 - Implemented text-based fallback when AI image generation fails (billing limits)
