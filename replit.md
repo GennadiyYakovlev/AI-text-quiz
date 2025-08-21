@@ -37,9 +37,11 @@ Game development specialists
 - Modal dialog shows points earned, similarity percentage, correct vs user answers
 - Cleaner single-screen interface without bottom score display
 - Simplified question text to "Угадай поговорку по картинке!" (removed detailed explanation)
-- Fixed similarity calculation algorithm - now correctly scores answers (bad answers get 0%, good answers get appropriate scores)
+- Fixed similarity calculation algorithm - now correctly scores answers (bad answers get 0%, good answers get appropriate scores)  
 - Expanded proverb database from 20 to 50+ proverbs for greater variety
 - Added universal distortion function to handle new proverbs automatically
+- Fixed critical bug in text normalization that was deleting Cyrillic characters
+- Upgraded scoring system: dynamic 0-110+ points (similarity% + bonus points for excellence)
 - Russian interface for all proverb-related content
 
 ## Development Status

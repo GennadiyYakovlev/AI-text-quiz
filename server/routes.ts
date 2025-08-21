@@ -79,12 +79,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate similarity score
       const similarityScore = calculateSimilarity(userAnswer, question.correctAnswer);
       
-      // Calculate points based on similarity (0-3 points based on similarity ranges)
-      let pointsEarned = 0;
-      if (similarityScore >= 90) pointsEarned = 3;        // Excellent
-      else if (similarityScore >= 70) pointsEarned = 2;   // Good  
-      else if (similarityScore >= 50) pointsEarned = 1;   // Partial
-      else pointsEarned = 0;                              // Poor
+      // Calculate points based on similarity (0-100+ points, scaled dynamically)
+      let pointsEarned = Math.round(similarityScore);  // Direct mapping: similarity% = points
+      
+      // Bonus points for excellent answers
+      if (similarityScore >= 95) pointsEarned += 10;      // Perfect: 105-110 points
+      else if (similarityScore >= 90) pointsEarned += 5;   // Excellent: 95-99 points
+      else if (similarityScore >= 80) pointsEarned += 2;   // Very good: 82-89 points
+      
+      // Minimum threshold - no points for very poor answers
+      if (similarityScore < 20) pointsEarned = 0;
 
       // Generate explanation based on user's answer and original proverb
       let explanation = "";

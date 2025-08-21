@@ -59,9 +59,9 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   const normalizedUser = normalize(userAnswer);
   const normalizedCorrect = normalize(correctAnswer);
   
-  console.log("=== SIMILARITY DEBUG ===");
-  console.log("User answer (normalized):", normalizedUser);
-  console.log("Correct answer (normalized):", normalizedCorrect);
+  // console.log("=== SIMILARITY DEBUG ===");
+  // console.log("User answer (normalized):", normalizedUser);
+  // console.log("Correct answer (normalized):", normalizedCorrect);
   
   // Check for empty answers
   if (!normalizedUser || !normalizedCorrect) {
@@ -77,8 +77,8 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   const userWords = normalizedUser.split(/\s+/).filter(word => word.length > 0);
   const correctWords = normalizedCorrect.split(/\s+/).filter(word => word.length > 0);
   
-  console.log("User words:", userWords, "length:", userWords.length);
-  console.log("Correct words:", correctWords, "length:", correctWords.length);
+  // console.log("User words:", userWords, "length:", userWords.length);
+  // console.log("Correct words:", correctWords, "length:", correctWords.length);
   
   // If no words, return 0
   if (userWords.length === 0 || correctWords.length === 0) {
@@ -96,10 +96,10 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   // Length similarity penalty - penalize for missing or extra words
   const lengthRatio = Math.min(userWords.length, correctWords.length) / Math.max(userWords.length, correctWords.length);
   
-  console.log("Word similarity (Jaccard):", wordSimilarity);
-  console.log("Length ratio:", lengthRatio);
-  console.log("Intersection size:", intersection.size);
-  console.log("Union size:", union.size);
+  // console.log("Word similarity (Jaccard):", wordSimilarity);
+  // console.log("Length ratio:", lengthRatio);
+  // console.log("Intersection size:", intersection.size);
+  // console.log("Union size:", union.size);
   
   // Sequence bonus for correct word order
   let sequenceBonus = 0;
@@ -113,35 +113,35 @@ export function calculateSimilarity(userAnswer: string, correctAnswer: string): 
   // Very strict formula with harsh penalties for incomplete answers
   let totalSimilarity = Math.round((wordSimilarity * 0.4 + lengthRatio * 0.5 + sequenceBonus * 0.1) * 100);
   
-  console.log("Base similarity before penalties:", totalSimilarity);
+  // console.log("Base similarity before penalties:", totalSimilarity);
   
   // Harsh penalty for missing words - each missing word reduces score significantly
   const missingWords = correctWords.length - userWords.length;
   if (missingWords > 0) {
     const missingPenalty = (missingWords / correctWords.length) * 50; // Up to 50% penalty
     totalSimilarity = Math.round(totalSimilarity * (1 - missingPenalty / 100));
-    console.log("After missing words penalty:", totalSimilarity, "missing:", missingWords);
+    // console.log("After missing words penalty:", totalSimilarity, "missing:", missingWords);
   }
   
   // Additional penalty for incomplete answers 
   if (userWords.length < correctWords.length) {
     const incompletePenalty = 1 - (userWords.length / correctWords.length);
     totalSimilarity = Math.round(totalSimilarity * (1 - incompletePenalty * 0.4)); // Up to 40% additional penalty
-    console.log("After incomplete penalty:", totalSimilarity);
+    // console.log("After incomplete penalty:", totalSimilarity);
   }
   
   // Very strict: Reserve 100% ONLY for exact matches
   if (userWords.length === correctWords.length && wordSimilarity === 1.0 && sequenceBonus === 1.0) {
     totalSimilarity = 100;
-    console.log("Perfect match detected: 100%");
+    // console.log("Perfect match detected: 100%");
   } else if (totalSimilarity >= 90) {
     // Cap anything above 90% to maximum 85% if not perfect
     totalSimilarity = Math.min(85, totalSimilarity);
-    console.log("Capped high score to:", totalSimilarity);
+    // console.log("Capped high score to:", totalSimilarity);
   }
   
-  console.log("Final similarity:", totalSimilarity);
-  console.log("=== END DEBUG ===");
+  // console.log("Final similarity:", totalSimilarity);
+  // console.log("=== END DEBUG ===");
   
   return Math.max(0, Math.min(100, totalSimilarity));
 }
