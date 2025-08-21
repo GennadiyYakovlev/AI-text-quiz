@@ -15,10 +15,6 @@ export default function Header() {
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <div className="hidden sm:flex items-center space-x-2 text-sm text-gray-600">
-              <div className="w-5 h-5 rounded-full bg-gray-300" />
-              <span>Game Developer</span>
-            </div>
             <button 
               className="p-2 text-gray-500 hover:text-gray-700 transition-colors"
               data-testid="button-settings"
