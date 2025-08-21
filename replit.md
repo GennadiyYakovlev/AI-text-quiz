@@ -1,4 +1,4 @@
-# AI-Powered Proverb Quiz Application
+# Трипоговорки - AI-Powered Proverb Quiz Application
 
 ## Project Overview
 An AI-powered quiz application that generates images from proverbs and tests gamedev specialists with a scoring system. The app creates visual interpretations of proverbs using AI image generation and presents multiple-choice questions to users.

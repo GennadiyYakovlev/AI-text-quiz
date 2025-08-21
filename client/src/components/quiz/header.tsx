@@ -10,8 +10,8 @@ export default function Header() {
               <Brain className="text-white text-lg" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">ProverbAI Quiz</h1>
-              <p className="text-sm text-gray-500">AI-Powered Learning</p>
+              <h1 className="text-xl font-bold text-gray-900">Трипоговорки</h1>
+              <p className="text-sm text-gray-500">Викторина русских пословиц</p>
             </div>
           </div>
           <div className="flex items-center space-x-4">
