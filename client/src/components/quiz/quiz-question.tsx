@@ -91,7 +91,6 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
             <div className="text-center p-6">
               <AlertTriangle className="h-12 w-12 text-warning mx-auto mb-3" />
               <p className="text-gray-700 font-medium">Генерация изображения не удалась</p>
-              <p className="text-sm text-gray-500 mt-1">Попробуйте угадать пословицу по описанию ниже</p>
 
             </div>
           </div>
