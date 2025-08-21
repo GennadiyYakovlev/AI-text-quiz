@@ -217,11 +217,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   async function generateAndStoreDistortedQuestion(sessionId: string, proverbData: any, questionNumber: number) {
     try {
-      // TEMPORARILY DISABLED: AI image generation for debugging
-      console.log('Image generation temporarily disabled for debugging');
-      let imageResult = { url: null, prompt: proverbData.distorted };
+      // Try GigaChat first, fallback to OpenAI if needed (Step 5 from rules)
+      let imageResult;
+      try {
+        const imageUrl = await generateDistortedProverbImageGiga(proverbData.distorted);
+        console.log('GigaChat success! Image URL length:', imageUrl.length);
+        imageResult = { url: imageUrl, prompt: proverbData.distorted };
+      } catch (error) {
+        console.log('GigaChat failed, trying OpenAI fallback');
+        imageResult = await generateDistortedProverbImage(proverbData);
+      }
 
-      console.log('Storing question without image (debugging mode)');
+      console.log('Storing question with imageUrl:', imageResult.url?.substring(0, 50) + '...');
       
       await storage.createQuizQuestion({
         sessionId,

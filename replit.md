@@ -57,4 +57,5 @@ Game development specialists
 - Hybrid AI system: GigaChat (free) + OpenAI fallback for maximum reliability
 - Added rate limiting handling for GigaChat API (429 errors)  
 - Modal dialog redesigned: removed explanation text, kept scoring and answer comparison
-- AI image generation temporarily disabled for debugging to save resources
+- UI updated to "Трипо-говорки" branding with Russian interface
+- Ready for deployment with full AI image generation enabled
