@@ -8,9 +8,10 @@ Game development specialists
 
 ## Core Features
 - AI image generation from proverbs
-- Basic scoring system
-- Real-time feedback
-- Proverb presentation with generated images
+- Text input for proverb identification
+- Similarity-based scoring system (0-100%)
+- Real-time feedback with explanation
+- Progressive difficulty with 10 questions per quiz
 
 ## Project Architecture
 - **Frontend**: React with TypeScript, Vite, shadcn/ui, Tailwind CSS
@@ -27,10 +28,14 @@ Game development specialists
 - Scoring-focused gameplay
 
 ## Recent Changes
-- Initial project setup planned
-- Removed achievements block as requested
-- Focused on core quiz functionality with AI image generation
+- Replaced multiple choice questions with text input fields
+- Implemented similarity-based scoring algorithm (0-100%)
+- Updated scoring system: 3 points for 90%+, 2 points for 70%+, 1 point for 50%+
+- Enhanced feedback system showing similarity percentage and user vs correct answers
+- Updated UI to show real-time similarity scoring and detailed feedback
 
 ## Development Status
-- Planning phase: Data model and architecture design
-- Next: Implementation of core quiz functionality
+- Core functionality implemented with text input quiz system
+- Similarity scoring algorithm integrated
+- Frontend updated with new text input interface
+- Needs OpenAI API key for AI image generation and explanations
