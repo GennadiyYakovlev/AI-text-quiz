@@ -94,9 +94,6 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
       <CardContent className="p-6">
         <div className="mb-6">
           <div className="flex items-center space-x-2 mb-3">
-            <span className="px-2 py-1 bg-primary bg-opacity-10 text-primary text-xs font-medium rounded">
-              Question {session.currentQuestion}
-            </span>
             <span className="px-2 py-1 bg-secondary bg-opacity-10 text-secondary text-xs font-medium rounded">
               Proverbs & Wisdom
             </span>
@@ -228,7 +225,7 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
               </>
             ) : (
               <>
-                {session.currentQuestion >= session.totalQuestions ? 'Finish Quiz' : 'Next Question'}
+                View Results
                 <ArrowRight className="ml-2 h-4 w-4" />
               </>
             )}

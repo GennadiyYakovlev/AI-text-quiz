@@ -11,7 +11,7 @@ Game development specialists
 - Text input for proverb identification
 - Similarity-based scoring system (0-100%)
 - Real-time feedback with explanation
-- Progressive difficulty with 10 questions per quiz
+- Single question format for focused learning
 
 ## Project Architecture
 - **Frontend**: React with TypeScript, Vite, shadcn/ui, Tailwind CSS
@@ -28,11 +28,12 @@ Game development specialists
 - Scoring-focused gameplay
 
 ## Recent Changes
+- Simplified interface to single question format (removed progress section)
 - Replaced multiple choice questions with text input fields
 - Implemented similarity-based scoring algorithm (0-100%)
 - Updated scoring system: 3 points for 90%+, 2 points for 70%+, 1 point for 50%+
 - Enhanced feedback system showing similarity percentage and user vs correct answers
-- Updated UI to show real-time similarity scoring and detailed feedback
+- Streamlined UI for focused single-question experience
 
 ## Development Status
 - Core functionality implemented with text input quiz system

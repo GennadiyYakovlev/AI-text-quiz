@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import Header from "@/components/quiz/header";
-import ProgressSection from "@/components/quiz/progress-section";
 import QuizQuestion from "@/components/quiz/quiz-question";
 import QuizComplete from "@/components/quiz/quiz-complete";
 import StatsSection from "@/components/quiz/stats-section";
@@ -18,7 +17,7 @@ export default function Home() {
   const startQuizMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest("POST", "/api/quiz/start", {
-        totalQuestions: 10
+        totalQuestions: 1
       });
       return response.json();
     },
@@ -64,7 +63,7 @@ export default function Home() {
               </div>
               <div className="space-y-2">
                 <h1 className="text-4xl font-bold text-gray-900">Welcome to ProverbAI Quiz</h1>
-                <p className="text-xl text-gray-600">Test your knowledge of proverbs with AI-generated images</p>
+                <p className="text-xl text-gray-600">Identify proverbs from AI-generated visual representations</p>
               </div>
             </div>
 
@@ -200,7 +199,6 @@ export default function Home() {
       <Header />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="space-y-6">
-          <ProgressSection session={session} />
           <QuizQuestion 
             session={session} 
             question={currentQuestion} 

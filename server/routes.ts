@@ -9,7 +9,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create a new quiz session
   app.post("/api/quiz/start", async (req, res) => {
     try {
-      const { totalQuestions = 10 } = req.body;
+      const { totalQuestions = 1 } = req.body;
       const userId = req.body.userId || null; // Optional user association
       
       const proverbs = getRandomProverbs(totalQuestions);
