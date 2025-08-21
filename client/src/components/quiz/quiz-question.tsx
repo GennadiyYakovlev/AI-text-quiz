@@ -4,6 +4,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CheckCircle, XCircle, AlertTriangle, ArrowRight, Star, Brain } from "lucide-react";
 import type { QuizSession, QuizQuestion } from "@shared/schema";
 
@@ -158,87 +159,77 @@ export default function QuizQuestion({ session, question, sessionId }: QuizQuest
           )}
         </div>
 
-        {showFeedback && feedbackData && (
-          <div className={`mt-6 p-4 rounded-xl border ${
-            feedbackData.similarityScore >= 70
-              ? 'bg-success bg-opacity-10 border-success border-opacity-30' 
-              : feedbackData.similarityScore >= 50
-              ? 'bg-warning bg-opacity-10 border-warning border-opacity-30'
-              : 'bg-error bg-opacity-10 border-error border-opacity-30'
-          }`}>
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0">
-                {feedbackData.similarityScore >= 90 ? (
+        {/* Results Dialog */}
+        <Dialog open={showFeedback} onOpenChange={setShowFeedback}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center space-x-2">
+                {feedbackData && feedbackData.similarityScore >= 70 ? (
                   <CheckCircle className="h-5 w-5 text-success" />
-                ) : feedbackData.similarityScore >= 70 ? (
-                  <Star className="h-5 w-5 text-warning" />
-                ) : feedbackData.similarityScore >= 50 ? (
+                ) : feedbackData && feedbackData.similarityScore >= 50 ? (
                   <AlertTriangle className="h-5 w-5 text-warning" />
                 ) : (
                   <XCircle className="h-5 w-5 text-error" />
                 )}
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center space-x-2 mb-2">
-                  <h4 className={`font-semibold ${
-                    feedbackData.similarityScore >= 70 ? 'text-success' : 
-                    feedbackData.similarityScore >= 50 ? 'text-warning' : 'text-error'
-                  }`}>
-                    {feedbackData.similarityScore >= 90 ? 'Excellent!' :
-                     feedbackData.similarityScore >= 70 ? 'Good Match!' :
-                     feedbackData.similarityScore >= 50 ? 'Partial Match' : 'Not Quite Right'}
-                  </h4>
-                  <span className="text-sm font-medium text-gray-600">
-                    {feedbackData.similarityScore}% similarity
-                  </span>
-                </div>
-                
-                <div className="space-y-2">
-                  <div>
-                    <span className="text-sm text-gray-600">Your answer: </span>
-                    <span className="text-sm font-medium text-gray-900">{feedbackData.userAnswer}</span>
+                <span className={feedbackData && feedbackData.similarityScore >= 70 ? 'text-success' : 
+                    feedbackData && feedbackData.similarityScore >= 50 ? 'text-warning' : 'text-error'}>
+                  {feedbackData && feedbackData.similarityScore >= 90 ? 'Отлично!' :
+                   feedbackData && feedbackData.similarityScore >= 70 ? 'Хорошо!' :
+                   feedbackData && feedbackData.similarityScore >= 50 ? 'Частично верно' : 'Неправильно'}
+                </span>
+              </DialogTitle>
+            </DialogHeader>
+            
+            {feedbackData && (
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-primary mb-2">
+                    +{feedbackData.pointsEarned} очков
                   </div>
-                  <div>
-                    <span className="text-sm text-gray-600">Correct proverb: </span>
-                    <span className="text-sm font-medium text-gray-900">{feedbackData.correctAnswer}</span>
+                  <div className="text-sm text-gray-600">
+                    Сходство: {feedbackData.similarityScore}%
                   </div>
                 </div>
                 
-                <p className="text-sm text-gray-600 mt-3" data-testid="text-explanation">
-                  {feedbackData.explanation}
-                </p>
-                
-                <div className="mt-3 flex items-center space-x-4 text-xs text-gray-600">
-                  <span>+{feedbackData.pointsEarned} points earned</span>
-                  {feedbackData.similarityScore >= 70 && (
-                    <span className="text-success">✓ Counted as correct</span>
+                <div className="space-y-3">
+                  <div>
+                    <span className="text-sm font-medium text-gray-700">Ваш ответ:</span>
+                    <p className="text-sm text-gray-900 mt-1">{feedbackData.userAnswer}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm font-medium text-gray-700">Правильный ответ:</span>
+                    <p className="text-sm text-gray-900 mt-1">{feedbackData.correctAnswer}</p>
+                  </div>
+                  {feedbackData.explanation && (
+                    <div>
+                      <span className="text-sm font-medium text-gray-700">Объяснение:</span>
+                      <p className="text-sm text-gray-600 mt-1">{feedbackData.explanation}</p>
+                    </div>
                   )}
                 </div>
+                
+                <Button 
+                  onClick={handleNext}
+                  disabled={nextQuestionMutation.isPending}
+                  className="w-full bg-primary hover:bg-primary-dark text-white font-medium"
+                  data-testid="button-next-question"
+                >
+                  {nextQuestionMutation.isPending ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                      Загрузка...
+                    </>
+                  ) : (
+                    <>
+                      Следующий вопрос
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </>
+                  )}
+                </Button>
               </div>
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row gap-3 mt-6">
-          <Button 
-            onClick={handleNext}
-            disabled={!showFeedback || nextQuestionMutation.isPending}
-            className="flex-1 bg-primary hover:bg-primary-dark text-white font-medium"
-            data-testid="button-next-question"
-          >
-            {nextQuestionMutation.isPending ? (
-              <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                Loading...
-              </>
-            ) : (
-              <>
-                Посмотреть результат
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </>
             )}
-          </Button>
-        </div>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );

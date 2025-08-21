@@ -143,7 +143,7 @@ export default function Home() {
             sessionId={sessionId} 
           />
         </div>
-        <StatsSection />
+
       </main>
     </div>
   );
